@@ -212,6 +212,33 @@
     const addForm='<form id="structuredQuestForm" class="rpgitem"><h3>ADD ANOTHER QUEST</h3><label>Quest name</label><input name="name" required maxlength="100" placeholder="What needs doing?"><input type="hidden" name="type" value="Daily"><small class="rpgmuted">One-time daily to-do. Once completed, it stays completed.</small><button class="btn gold" type="submit">＋ Add quest</button><small class="rpgmuted">Add as many as you need. The form stays here after each one.</small></form>';
     return panel('QUEST BOARD',activeList+completedList+addForm,'s12');
   }
+  // MISSED-LOGGING SASS ENGINE: react to gaps in daily records, once per day.
+  const missedDayMessages={
+    1:["A whole day without logging. The System assumes you were either busy or briefly feral.","Yesterday's record is conspicuously empty. Did you forget the planner exists?","One day of silence. Your productivity has entered witness protection.","The System has reviewed yesterday and found... absolutely fuck-all documentation.","Yesterday's objectives appear to have been handled by a ghost. A lazy ghost.","Your Daily Page was emptier than a crawler's moral compass. Let's not make this a tradition."],
+    2:["Two days without a log. We are now calling this a disappearing act. No applause.","Your planner has been abandoned long enough to develop dust. Digital dust. Still embarrassing.","Two consecutive days of mystery. The System is considering filing a missing-person report for your routine.","Apparently, logging is a seasonal activity. The System would like to discuss this questionable climate.","Two days off the record. You are making chaos look like a scheduled appointment."],
+    3:["Three days. At this point, the planner is a decorative object with delusions of usefulness.","The System has detected a three-day void. Impressive. Not in a good way.","Your routine has gone off-grid. The System is not sending a search party. It has paperwork.","Three days of radio silence. Your goals are currently being held hostage by procrastination."],
+    4:["Four days missing. The System has stopped asking nicely. It never liked asking nicely.","Your logs have been missing long enough to qualify as a subplot.","Four days of untracked chaos. Bold strategy. Terrible documentation.","The System would roast your consistency, but there is apparently no consistency to roast."],
+    5:["Five days. The planner is beginning to wonder whether it was adopted or abandoned.","A five-day logging drought. Somewhere, a habit tracker is crying in binary.","Your routine has become a cryptid. Sightings are rare and unreliable."],
+    6:["Six days. We have officially entered the 'what planner?' phase of the dungeon.","The System has detected a week-adjacent void. Your excuses remain unverified.","Six days missing from the records. The System recommends an intervention. The intervention is: open the damn planner."],
+    7:["A full week of silence. Your planner has filed for emotional damages.","Seven days unlogged. The System is now charging your routine rent for living in its head.","One entire week. You could have logged 'survived' and yet here we are.","The System has upgraded your status to: MYSTERIOUSLY OFFLINE. Please rejoin civilization."]
+  };
+  const missedReturnMessages=["Oh, look. The crawler has returned to the documentation mines. Try to keep this streak alive for more than one scene.","Welcome back. The System was not worried. It was annoyed by the lack of data.","Logging resumed. The System will pretend this was part of a strategic pause.","A new entry! Alert the historians. The gap has been closed, at least partially.","You're back in the records. The System has lowered its expectations and is pleasantly surprised.","Well, look who's making entries again. Let's see if this lasts."];
+  function hasDailyRecord(key){const x=db.daily?.[key];return !!(x&&Object.keys(x).length>0)}
+  function missedGap(){let n=0,d=new Date();d.setDate(d.getDate()-1);for(let j=0;j<7;j++){const k=dateKey(d);if(hasDailyRecord(k))break;n++;d.setDate(d.getDate()-1)}return n}
+  function maybeBroadcastMissedLogging(){
+    db.rpg.lastMissedBroadcastDate??='';db.rpg.lastReturnBroadcastDate??='';
+    const gap=missedGap(),currentLogged=hasDailyRecord(today());
+    if(!currentLogged&&gap>0&&db.rpg.lastMissedBroadcastDate!==today()){
+      const tier=Math.min(7,Math.max(1,gap)),pool=missedDayMessages[tier]||missedDayMessages[1];
+      const message=pool[Math.floor(Math.random()*pool.length)];
+      log('MISSED LOGGING · '+gap+' day'+(gap===1?'':'s')+' without a daily record. '+message,'MISSED LOG');
+      db.rpg.lastMissedBroadcastDate=today();save();
+    }else if(currentLogged&&db.rpg.lastMissedBroadcastDate&&db.rpg.lastReturnBroadcastDate!==today()){
+      const message=missedReturnMessages[Math.floor(Math.random()*missedReturnMessages.length)];
+      log('CRAWLER RETURNED · Daily logging resumed. '+message,'RETURN');
+      db.rpg.lastReturnBroadcastDate=today();save();
+    }
+  }
   function systemAnnouncerPanel(){
     const events=db.rpg.log.slice(0,3);
     const latest=events[0];
