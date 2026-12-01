@@ -179,7 +179,7 @@
         <div id="partnerInboxNotice" class="partner-status ${state.error ? "error" : ""}" ${state.error ? "" : "style=\"display:none\""}>${esc(state.error || state.note)}</div>
         ${composeSection}
         <section class="partner-compose"><div class="row between"><h3>Shared conversation</h3><span class="partner-small">${state.messages.length} messages</span></div>
-          <div class="partner-thread">${messages || '<div class="partner-empty">No messages yet. You can start the conversation.</div>'}</div>
+          <div class="partner-thread">${messages || (state.loading ? '<div class="partner-empty">Loading your shared messages…</div>' : '<div class="partner-empty">No messages yet. You can start the conversation.</div>')}</div>
         </section>
         <p class="partner-small">Only messages in this shared inbox are connected. Your daily pages, habits, budgets, and other planner records stay separate.</p>
       </div>`;
@@ -237,6 +237,34 @@
     } finally {
       state.loading = false;
       updateTileBadge();
+    }
+  }
+
+  async function ensureInboxSessionAndLoad(markRead = false) {
+    const client = getClient();
+    if (!client) {
+      state.error = "The message service could not load. Check your connection and refresh.";
+      renderConversation();
+      return;
+    }
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      const user = data?.session?.user || null;
+      if (!user) {
+        state.user = null;
+        state.messages = [];
+        state.unread = 0;
+        state.error = "Your sign-in session has expired. Sign in again to view your shared messages.";
+        updateTileBadge();
+        if (typeof window.render === "function" && document.body.dataset.page === "partnerInbox") window.render();
+        return;
+      }
+      state.user = user;
+      await loadMessages(markRead);
+    } catch (e) {
+      state.error = e?.message || "Could not restore your inbox session. Please refresh and try again.";
+      renderConversation();
     }
   }
 
@@ -387,7 +415,8 @@
   };
 
   window.partnerInboxRefresh = async function () {
-    await loadMessages(true);
+    await ensureInboxSessionAndLoad(true);
+    if (document.body.dataset.page === "partnerInbox" && typeof window.render === "function") window.render();
     renderConversation();
   };
 
@@ -440,8 +469,8 @@
       const originalGoWithInbox = wrappedGo;
       const goWithInbox = function (p) {
         const result = originalGoWithInbox.apply(this, arguments);
-        if (p === "partnerInbox" && state.user) {
-          loadMessages(true).then(() => { if (document.body.dataset.page === "partnerInbox") window.render(); });
+        if (p === "partnerInbox") {
+          ensureInboxSessionAndLoad(true).then(() => { if (document.body.dataset.page === "partnerInbox" && typeof window.render === "function") window.render(); });
         }
         return result;
       };
