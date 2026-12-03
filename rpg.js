@@ -533,7 +533,7 @@
   const finalTileStyle=document.createElement('style');
   finalTileStyle.textContent=`
     #view .modulegrid .module.wellness-tile{aspect-ratio:1/1!important;min-height:148px!important;padding:9px 5px!important;align-content:center!important;gap:0!important}
-    #view .modulegrid .module.wellness-tile i{width:54px!important;height:54px!important;font-size:27px!important;margin:2px 0 7px!important;flex:none!important}
+    #view .modulegrid .module.wellness-tile i{width:62px!important;height:62px!important;font-size:31px!important;margin:1px 0 5px!important;flex:none!important}
     #view .modulegrid .module.wellness-tile b{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;font-size:9px!important;line-height:1.2!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;padding:0 4px!important;box-sizing:border-box!important}
   `;
   document.head.appendChild(finalTileStyle);
