@@ -73,7 +73,7 @@
     const isHyrule = location.pathname.toLowerCase().includes("hyrule-command-center");
     const title = isHyrule ? "PARTNER MAIL" : "PARTNER INBOX";
     const subtitle = isHyrule ? "A MESSAGE FROM YOUR COMPANION" : "A MESSAGE FROM YOUR PARTY";
-    return `<button class="module partner-inbox-tile ${isHyrule ? "hyrule-module" : ""}" data-id="partnerInbox" onclick="go('partnerInbox')"><span class="partner-inbox-count" id="partnerInboxTileBadge">${state.unread || "✦"}</span><i>💌</i><b>${title}</b><small>${subtitle}</small></button>`;
+    return `<button class="module partner-inbox-tile ${isHyrule ? "hyrule-module" : ""}" data-id="partnerInbox" onclick="go(\'partnerInbox\')"><span class="partner-inbox-count" id="partnerInboxTileBadge" style="${state.unread ? "display:inline-block" : "display:none"}">${state.unread ? String(state.unread) : ""}</span><i>💌</i><b>${title}</b><small>${subtitle}</small></button>`;
   }
 
   function addTileToHome() {
