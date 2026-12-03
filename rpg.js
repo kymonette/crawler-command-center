@@ -521,8 +521,30 @@
   const renderBeforeGlobalDashboardBack=window.render;
   window.render=function(){
     renderBeforeGlobalDashboardBack();
-    /* Remove page-specific dashboard controls; the fixed bottom control is the only return button. */
     const view=document.getElementById('view');
+    if(view&&page==='home'){
+      const requiredTiles=[
+        ['dungeon','⚔','Boss Battles'],
+        ['achievements','✧','Achievements & Trophies'],
+        ['systemLog','⌁','System Log'],
+        ['recaps','▣','Season Recap'],
+        ['wellness','✚','Crawler Vitality Assessment'],
+        ['scratchpad','✎',"Crawler's Scratch Pad"]
+      ];
+      let grids=view.querySelectorAll('.modulegrid');
+      let grid=grids.length?grids[grids.length-1]:null;
+      if(!grid){grid=document.createElement('div');grid.className='modulegrid';view.appendChild(grid)}
+      requiredTiles.forEach(([id,ic,label])=>{
+        if(view.querySelector('.module[data-id="'+id+'"]'))return;
+        const tile=document.createElement('button');
+        tile.type='button';tile.className='module'+(id==='wellness'?' wellness-tile':'');
+        tile.dataset.id=id;tile.onclick=()=>go(id);
+        const art=document.createElement('i');art.textContent=ic;
+        const title=document.createElement('b');title.textContent=label;
+        tile.append(art,title);grid.appendChild(tile);
+      });
+    }
+    /* Remove page-specific dashboard controls; the fixed bottom control is the only return button. */
     if(view)view.querySelectorAll('button').forEach(button=>{
       const label=button.textContent.replace(/[^a-z]/gi,' ').replace(/\s+/g,' ').trim().toUpperCase();
       if(label==='DASHBOARD'||label==='BACK TO DASHBOARD')button.remove();
@@ -537,30 +559,4 @@
     #view .modulegrid .module.wellness-tile b{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;font-size:9px!important;line-height:1.2!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;padding:0 4px!important;box-sizing:border-box!important}
   `;
   document.head.appendChild(finalTileStyle);
-  /* Keep the full RPG tile set inside the final dashboard grid. */
-  const homeBeforeTileIntegrity=window.home;
-  window.home=function(){
-    let html=homeBeforeTileIntegrity();
-    const requiredTiles=[
-      ['dungeon','⚔','Boss Battles'],
-      ['achievements','✧','Achievements & Trophies'],
-      ['systemLog','⌁','System Log'],
-      ['recaps','▣','Season Recap'],
-      ['wellness','✚','Crawler Vitality Assessment'],
-      ['scratchpad','✎',"Crawler's Scratch Pad"]
-    ];
-    const missing=requiredTiles.filter(([id])=>!html.includes('data-id="'+id+'"'));
-    if(missing.length){
-      const additions=missing.map(([id,ic,label])=>"<button class=\"module\" data-id=\""+id+"\" onclick=\"go('"+id+"')\"><i>"+ic+"</i><b>"+label+"</b></button>").join('');
-      const gridStart=html.lastIndexOf('<div class="modulegrid">');
-      const gridEnd=gridStart<0?-1:html.indexOf('</div>',gridStart);
-      if(gridStart>=0&&gridEnd>=0){
-        html=html.slice(0,gridEnd)+additions+html.slice(gridEnd);
-      }else{
-        html+='<div class="modulegrid">'+additions+'</div>';
-      }
-    }
-    return html;
-  };
-  home=window.home;
   render();
