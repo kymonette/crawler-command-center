@@ -154,9 +154,59 @@
   function trophies(){return progress()+panel('TROPHY ROOM',db.rpg.trophies.map(t=>'<div class="rpgitem"><b style="color:var(--gold)">♜ '+esc2(t.name)+'</b><p class="rpgmuted">'+esc2(t.tier)+' · Defeated '+t.date+' · '+t.reward+' XP</p></div>').join('')||'<p class="rpgmuted">No trophies yet.</p>','s12')}
   function achievements(){return progress()+panel('ACHIEVEMENT GALLERY',defs.map(a=>{const yes=!!db.rpg.unlocks[a[0]];return '<div class="rpgitem" style="opacity:'+(yes?1:.55)+'"><b>'+ (yes||!a[5]?a[1]:'???')+'</b><p class="rpgmuted">'+(yes||!a[5]?a[2]:'Secret achievement')+'</p><span class="tag">'+a[3].toUpperCase()+'</span> · '+(yes?'UNLOCKED':'LOCKED')+'</div>'}).join(''),'s6')+panel('TROPHY COLLECTION · BOSSES DEFEATED',db.rpg.trophies.map(t=>'<div class="rpgitem"><b style="color:var(--gold)">♜ '+esc2(t.name)+'</b><p class="rpgmuted">'+esc2(t.tier)+' · Defeated '+t.date+' · '+t.reward+' XP</p></div>').join('')||'<p class="rpgmuted">No trophies earned yet. Defeat a boss to add one here.</p>','s6')}
   function systemLog(){return panel('SYSTEM LOG',db.rpg.log.map(x=>'<div class="rpgitem"><small class="rpgmuted">'+esc2(x.type)+' · '+new Date(x.date).toLocaleString()+'</small><p>'+esc2(x.msg)+'</p></div>').join('')||'No system notifications yet.','s12')}
-  function recaps(){const m=pageMonth||today().slice(0,7),ev=db.rpg.xpEvents.filter(e=>e.date.slice(0,7)===m),tasks=Object.entries(db.daily).filter(([d])=>d.startsWith(m)).reduce((n,[,d])=>n+(d.todo||[]).filter(t=>t.done).length,0),habits=db.habits.reduce((n,h)=>n+(h.done||[]).filter(d=>d.startsWith(m)).length,0),boss=db.rpg.trophies.filter(t=>t.date.startsWith(m)).length;return '<div class="grid">'+panel('MONTHLY REPORT','<label>Month</label><input type="month" value="'+m+'" onchange="setRpgMonth(this.value)"><label>Personal highlight</label><textarea id="rpgHighlight" placeholder="What mattered this month? What are you proud of?"></textarea><button class="btn gold" onclick="archiveRpgMonth(\''+m+'\')">Archive snapshot</button><p><b>'+ev.reduce((n,e)=>n+e.amount,0)+' XP</b></p><div class="stat"><span>QUESTS COMPLETED</span><b>'+tasks+'</b></div><div class="stat"><span>HABIT COMPLETIONS</span><b>'+habits+'</b></div><div class="stat"><span>BOSSES DEFEATED</span><b>'+boss+'</b></div>','s6')+panel('ARCHIVED REPORTS',Object.entries(db.rpg.recaps).sort().reverse().map(([k,v])=>'<div class="rpgitem"><b>'+k+'</b> · '+v.xp+' XP · '+v.quests+' quests · '+v.habitCompletions+' habit completions · '+v.bosses+' bosses · '+v.achievements.length+' achievements'+(v.highlights?.length?'<p>'+v.highlights.map(esc2).join('<br>')+'</p>':'')+'</div>').join('')||'No snapshots archived.','s6')+'</div>'}
-  let pageMonth=today().slice(0,7);window.setRpgMonth=function(m){pageMonth=m;render()};
-  window.archiveRpgMonth=function(m){if(db.rpg.recaps[m])return alert('This month is already archived.');const ev=db.rpg.xpEvents.filter(e=>e.date.slice(0,7)===m),days=Object.entries(db.daily).filter(([d])=>d.startsWith(m)),quests=days.reduce((n,[,d])=>n+(d.todo||[]).filter(t=>t.done).length,0),habitCompletions=db.habits.reduce((n,h)=>n+(h.done||[]).filter(d=>d.startsWith(m)).length,0),achievements=Object.entries(db.rpg.unlocks).filter(([,d])=>String(d).startsWith(m)).map(([id])=>defs.find(a=>a[0]===id)?.[1]||id),bosses=db.rpg.trophies.filter(t=>t.date.startsWith(m));db.rpg.recaps[m]={xp:ev.reduce((n,e)=>n+e.amount,0),quests,habitCompletions,bosses:bosses.length,achievements,highlights:[($id('rpgHighlight')?.value||'').trim(),...ev.slice(-5).map(e=>e.msg)].filter(Boolean),archivedAt:new Date().toISOString()};save();render()};
+  function recapMonthStats(m){
+    const inMonth=d=>String(d||'').slice(0,7)===m;
+    const ev=db.rpg.xpEvents.filter(e=>inMonth(e.date));
+    const days=Object.entries(db.daily||{}).filter(([d])=>inMonth(d));
+    const quests=days.reduce((n,[,d])=>n+(d.todo||[]).filter(t=>t.done).length,0);
+    const habitCompletions=(db.habits||[]).reduce((n,h)=>n+(h.done||[]).filter(inMonth).length,0);
+    const bossRows=(db.rpg.trophies||[]).filter(t=>inMonth(t.date));
+    const defeated=(db.rpg.bosses||[]).filter(b=>inMonth(b.defeatedAt));
+    const bossNames=[...new Set([...bossRows.map(t=>t.name),...defeated.map(b=>b.name)].filter(Boolean))];
+    const unlockRows=Object.entries(db.rpg.unlocks||{}).filter(([,d])=>inMonth(d));
+    const achievementNames=unlockRows.map(([id])=>defs.find(a=>a[0]===id)?.[1]||id);
+    const wellness=(db.wellness||[]).filter(x=>inMonth(x.date));
+    const readingPages=(db.books||[]).reduce((n,b)=>n+(b.readingLog||[]).filter(x=>inMonth(x.date)).reduce((a,x)=>a+(+x.count||0),0),0);
+    const finishedBooks=(db.books||[]).filter(b=>b.finishedDate&&inMonth(b.finishedDate)).map(b=>b.name).filter(Boolean);
+    return {xp:ev.reduce((n,e)=>n+(+e.amount||0),0),quests,habitCompletions,bosses:Math.max(bossRows.length,defeated.length),bossNames,achievements:achievementNames,wellnessEntries:wellness.length,dailyLogs:days.length,readingPages,finishedBooks,highlights:ev.slice(-5).map(e=>e.msg).filter(Boolean)};
+  }
+  function recapMonthKeys(){
+    const keys=new Set();
+    const add=d=>{const k=String(d||'').slice(0,7);if(/^\\d{4}-\\d{2}$/.test(k))keys.add(k)};
+    Object.keys(db.daily||{}).forEach(add);(db.rpg.xpEvents||[]).forEach(e=>add(e.date));(db.rpg.trophies||[]).forEach(t=>add(t.date));
+    (db.rpg.bosses||[]).forEach(b=>add(b.defeatedAt));Object.values(db.rpg.unlocks||{}).forEach(add);
+    (db.wellness||[]).forEach(x=>add(x.date));(db.habits||[]).forEach(h=>(h.done||[]).forEach(add));
+    (db.books||[]).forEach(b=>(b.readingLog||[]).forEach(x=>add(x.date)));return [...keys].sort();
+  }
+  function recapSnapshot(m){return db.rpg.recaps[m]||null}
+  function previousRecapMonth(m){const d=new Date(m+'-01T12:00:00');d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+  function recapDelta(now,before,key){const a=+(now?.[key]||0),b=+(before?.[key]||0),diff=a-b;return (diff>0?'+':'')+diff}
+  function recaps(){
+    const m=pageMonth||today().slice(0,7),saved=recapSnapshot(m),stats=saved||recapMonthStats(m),prevKey=previousRecapMonth(m),prev=recapSnapshot(prevKey)||recapMonthStats(prevKey),archived=!!saved;
+    const metric=(label,key)=>'<div class="stat"><span>'+label+'</span><b>'+((stats[key]??0).toLocaleString())+'</b></div>';
+    const compare=(label,key)=>'<div class="stat"><span>'+label+'</span><b>'+recapDelta(stats,prev,key)+'</b></div>';
+    const highlights=(stats.highlights||[]).map(esc2).join('<br>')||'No highlights recorded for this month.';
+    const bossNames=(stats.bossNames||[]).map(esc2).join(', ')||'No boss victories recorded.';
+    const achievements=(stats.achievements||[]).map(esc2).join(', ')||'No achievements unlocked.';
+    const finished=(stats.finishedBooks||[]).map(esc2).join(', ')||'No books marked finished this month.';
+    const manual=saved?'':('<label>Personal highlight / season notes</label><textarea id="rpgHighlight" rows="4" placeholder="What mattered this month? What are you proud of? What do you want to remember?"></textarea>');
+    const archiveButton=archived?'<p class="rpgmuted">This report is archived and locked. Its snapshot will not change when you edit your daily records.</p>':'<button class="btn gold" onclick="archiveRpgMonth(\\''+m+'\\')">Lock this month’s snapshot</button>';
+    return '<div class="grid">'+panel('SEASON REPORT · '+m,'<div class="row between"><label>Report month</label><span class="tag">'+(archived?'ARCHIVED · LOCKED':'LIVE PREVIEW')+'</span></div><input type="month" value="'+m+'" onchange="setRpgMonth(this.value)">'+metric('TOTAL XP EARNED','xp')+metric('DAILY QUESTS COMPLETED','quests')+metric('HABIT COMPLETIONS','habitCompletions')+metric('BOSSES DEFEATED','bosses')+metric('ACHIEVEMENTS UNLOCKED','achievementsCount')+metric('DAILY RECORDS SAVED','dailyLogs')+metric('READING PAGES LOGGED','readingPages')+metric('WELLNESS CHECK-INS','wellnessEntries')+'<h4>SEASON HIGHLIGHTS</h4><p>'+highlights+'</p><h4>BOSS VICTORIES</h4><p>'+bossNames+'</p><h4>ACHIEVEMENTS</h4><p>'+achievements+'</p><h4>BOOKS FINISHED</h4><p>'+finished+'</p>'+manual+archiveButton,'s6')+panel('MONTH-OVER-MONTH CHANGE · '+prevKey,'<p class="rpgmuted">Compared with the previous calendar month. Positive and negative values show the change in totals.</p>'+compare('XP','xp')+compare('QUESTS','quests')+compare('HABIT COMPLETIONS','habitCompletions')+compare('BOSSES','bosses')+compare('ACHIEVEMENTS','achievementsCount')+compare('READING PAGES','readingPages'),'s6')+panel('ARCHIVED SEASONS',Object.entries(db.rpg.recaps).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,v])=>'<div class="rpgitem"><b>'+esc2(k)+'</b> · '+(v.xp||0)+' XP · '+(v.quests||0)+' quests · '+(v.habitCompletions||0)+' habit completions · '+(v.bosses||0)+' bosses · '+((v.achievements||[]).length)+' achievements'+(v.dailyLogs!==undefined?' · '+v.dailyLogs+' daily logs':'')+'<p class="rpgmuted">'+(v.archivedAt?'Locked '+new Date(v.archivedAt).toLocaleDateString():'Legacy snapshot')+'</p><button class="btn" onclick="setRpgMonth(\\''+k+'\\')">OPEN REPORT</button></div>').join('')||'<p class="rpgmuted">No season snapshots yet.</p>','s12')+'</div>';
+  }
+  let pageMonth=today().slice(0,7);window.setRpgMonth=function(m){if(!/^\\d{4}-\\d{2}$/.test(m))return;pageMonth=m;render()};
+  window.archiveRpgMonth=function(m){
+    if(!/^\\d{4}-\\d{2}$/.test(m)||db.rpg.recaps[m])return;
+    const s=recapMonthStats(m),highlight=($id('rpgHighlight')?.value||'').trim();
+    const achievementsCount=s.achievements.length;
+    db.rpg.recaps[m]={version:2,month:m,...s,achievementsCount,highlights:[highlight,...s.highlights].filter(Boolean),archivedAt:new Date().toISOString()};
+    save();render();
+  };
+  function autoArchiveClosedSeasons(){
+    const current=today().slice(0,7);let changed=false;
+    recapMonthKeys().filter(m=>m<current&&!db.rpg.recaps[m]).forEach(m=>{const s=recapMonthStats(m);db.rpg.recaps[m]={version:2,month:m,...s,achievementsCount:s.achievements.length,highlights:s.highlights.slice(),archivedAt:new Date().toISOString(),automatic:true};changed=true});
+    if(changed)save();
+  }
+  autoArchiveClosedSeasons();
   const oldBind=window.bind;
   window.bind=function(){oldBind();const f=$id('rpgBossForm');if(f)f.onsubmit=e=>{e.preventDefault();const q=e.target,o=Object.fromEntries(new FormData(q));db.rpg.bosses.push({id:crypto.randomUUID(),name:o.name.trim(),tier:o.tier,difficulty:Math.max(1,Math.min(10,+o.difficulty||5)),objectives:o.objectives.split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({text,done:false}))});log('New threat registered: '+o.name+'. Please remain calm.','BOSS');save();render()}};
   pages.push(...newPages);
