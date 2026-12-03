@@ -523,7 +523,7 @@
     renderBeforeGlobalDashboardBack();
     /* Remove page-specific duplicates so every module uses the same bottom control. */
     $id('view').querySelectorAll('button').forEach(button=>{
-      if(button.textContent.replace(/[←⌂]/g,'').replace(/\s+/g,' ').trim().toUpperCase()==='BACK TO DASHBOARD')button.remove();
+      const label=button.textContent.replace(/[←⌂]/g,'').replace(/\s+/g,' ').trim().toUpperCase();\n      if(label==='DASHBOARD'||label==='BACK TO DASHBOARD')button.remove();
     });
     globalDashboardBack.style.display=page==='home'?'none':'block';
   };
