@@ -368,7 +368,7 @@
 
   /* STATUS EFFECT REGISTRY — private, on-device symptom and wellness journal. */
   db.wellness=Array.isArray(db.wellness)?db.wellness:[];
-  if(!pages.some(p=>p[0]==='wellness'))pages.push(['wellness','✚','Status Effect Registry']);
+  if(!pages.some(p=>p[0]==='wellness'))pages.push(['wellness','✚','Crawler Vitality Assessment']);
   function wellnessFields(x={}){
     return '<label>Date</label><input type="date" name="date" required value="'+esc2(x.date||today())+'">'+
       '<label>Symptom / status effect (optional)</label><input name="symptom" maxlength="100" value="'+esc2(x.symptom||'')+'" placeholder="Headache, nausea, fatigue...">'+
