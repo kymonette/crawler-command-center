@@ -1,4 +1,4 @@
-const CACHE = "crawler-command-center-v79";
+const CACHE = "crawler-command-center-v80";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.png", "./rpg.js?v=22", "./partner-inbox.js?v=20", "./notifications.js?v=7"];
 
 self.addEventListener("install", event => {
