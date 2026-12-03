@@ -172,7 +172,7 @@
   }
   function recapMonthKeys(){
     const keys=new Set();
-    const add=d=>{const k=String(d||'').slice(0,7);if(/^\\d{4}-\\d{2}$/.test(k))keys.add(k)};
+    const add=d=>{const k=String(d||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(k))keys.add(k)};
     Object.keys(db.daily||{}).forEach(add);(db.rpg.xpEvents||[]).forEach(e=>add(e.date));(db.rpg.trophies||[]).forEach(t=>add(t.date));
     (db.rpg.bosses||[]).forEach(b=>add(b.defeatedAt));Object.values(db.rpg.unlocks||{}).forEach(add);
     (db.wellness||[]).forEach(x=>add(x.date));(db.habits||[]).forEach(h=>(h.done||[]).forEach(add));
@@ -193,9 +193,9 @@
     const archiveButton=archived?'<p class="rpgmuted">This report is archived and locked. Its snapshot will not change when you edit your daily records.</p>':'<button class="btn gold" onclick="archiveRpgMonth(\\''+m+'\\')">Lock this month’s snapshot</button>';
     return '<div class="grid">'+panel('SEASON REPORT · '+m,'<div class="row between"><label>Report month</label><span class="tag">'+(archived?'ARCHIVED · LOCKED':'LIVE PREVIEW')+'</span></div><input type="month" value="'+m+'" onchange="setRpgMonth(this.value)">'+metric('TOTAL XP EARNED','xp')+metric('DAILY QUESTS COMPLETED','quests')+metric('HABIT COMPLETIONS','habitCompletions')+metric('BOSSES DEFEATED','bosses')+metric('ACHIEVEMENTS UNLOCKED','achievementsCount')+metric('DAILY RECORDS SAVED','dailyLogs')+metric('READING PAGES LOGGED','readingPages')+metric('WELLNESS CHECK-INS','wellnessEntries')+'<h4>SEASON HIGHLIGHTS</h4><p>'+highlights+'</p><h4>BOSS VICTORIES</h4><p>'+bossNames+'</p><h4>ACHIEVEMENTS</h4><p>'+achievements+'</p><h4>BOOKS FINISHED</h4><p>'+finished+'</p>'+manual+archiveButton,'s6')+panel('MONTH-OVER-MONTH CHANGE · '+prevKey,'<p class="rpgmuted">Compared with the previous calendar month. Positive and negative values show the change in totals.</p>'+compare('XP','xp')+compare('QUESTS','quests')+compare('HABIT COMPLETIONS','habitCompletions')+compare('BOSSES','bosses')+compare('ACHIEVEMENTS','achievementsCount')+compare('READING PAGES','readingPages'),'s6')+panel('ARCHIVED SEASONS',Object.entries(db.rpg.recaps).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,v])=>'<div class="rpgitem"><b>'+esc2(k)+'</b> · '+(v.xp||0)+' XP · '+(v.quests||0)+' quests · '+(v.habitCompletions||0)+' habit completions · '+(v.bosses||0)+' bosses · '+((v.achievements||[]).length)+' achievements'+(v.dailyLogs!==undefined?' · '+v.dailyLogs+' daily logs':'')+'<p class="rpgmuted">'+(v.archivedAt?'Locked '+new Date(v.archivedAt).toLocaleDateString():'Legacy snapshot')+'</p><button class="btn" onclick="setRpgMonth(\\''+k+'\\')">OPEN REPORT</button></div>').join('')||'<p class="rpgmuted">No season snapshots yet.</p>','s12')+'</div>';
   }
-  let pageMonth=today().slice(0,7);window.setRpgMonth=function(m){if(!/^\\d{4}-\\d{2}$/.test(m))return;pageMonth=m;render()};
+  let pageMonth=today().slice(0,7);window.setRpgMonth=function(m){if(!/^\d{4}-\d{2}$/.test(m))return;pageMonth=m;render()};
   window.archiveRpgMonth=function(m){
-    if(!/^\\d{4}-\\d{2}$/.test(m)||db.rpg.recaps[m])return;
+    if(!/^\d{4}-\d{2}$/.test(m)||db.rpg.recaps[m])return;
     const s=recapMonthStats(m),highlight=($id('rpgHighlight')?.value||'').trim();
     const achievementsCount=s.achievements.length;
     db.rpg.recaps[m]={version:2,month:m,...s,achievementsCount,highlights:[highlight,...s.highlights].filter(Boolean),archivedAt:new Date().toISOString()};
