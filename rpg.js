@@ -578,10 +578,15 @@
         tile.append(art,title);grid.appendChild(tile);
       });
     }
-    /* Remove page-specific dashboard controls; the fixed bottom control is the only return button. */
+    /* Remove every page-level dashboard return control; keep the single floating global control. */
     if(view)view.querySelectorAll('button').forEach(button=>{
       const label=button.textContent.replace(/[^a-z]/gi,' ').replace(/\s+/g,' ').trim().toUpperCase();
-      if(label==='DASHBOARD'||label==='BACK TO DASHBOARD')button.remove();
+      const handler=String(button.getAttribute('onclick')||button.onclick||'');
+      if(label.includes('DASHBOARD')||/go\(['"]home['"]\)/i.test(handler)){
+        const row=button.parentElement;
+        button.remove();
+        if(row&&row.classList.contains('row')&&!row.querySelector('button,input,select,textarea,a'))row.remove();
+      }
     });
     globalDashboardBack.style.display=page==='home'?'none':'block';
   };
