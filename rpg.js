@@ -389,8 +389,7 @@
         (x.duration?'<p>Duration: '+esc2(x.duration)+'</p>':'')+(x.triggers?'<p>Possible triggers: '+esc2(x.triggers)+'</p>':'')+(x.notes?'<p>'+esc2(x.notes)+'</p>':'')+
         '<form class="wellness-edit" onsubmit="saveWellness(event,'+i+')">'+wellnessFields(x)+'<div class="row"><button class="btn gold" type="submit">Save changes</button><button class="btn danger" type="button" onclick="deleteWellness('+i+')">Delete entry</button></div></form></details>';
     }).join(''):'<p class="rpgmuted">No records yet. Your status log is blissfully empty. For now.</p>';
-    return '<div class="row between" style="margin:8px 0"><button class="btn" onclick="go(\'home\')">← BACK TO DASHBOARD</button><span class="tag">PRIVATE · THIS DEVICE</span></div>'+
-      '<div class="grid">'+panel('THE STATUS EFFECT REGISTRY','<p class="rpgmuted">Track symptoms, patterns and everyday wellness check-ins. No XP penalties, no judgment — just useful intel for future-you.</p><form id="wellnessForm" onsubmit="addWellness(event)">'+wellnessFields()+'<button class="btn gold" type="submit">＋ Log status report</button></form>','s6')+
+    return '<div class="grid">'+panel('THE STATUS EFFECT REGISTRY','<p class="rpgmuted">Track symptoms, patterns and everyday wellness check-ins. No XP penalties, no judgment — just useful intel for future-you.</p><form id="wellnessForm" onsubmit="addWellness(event)">'+wellnessFields()+'<button class="btn gold" type="submit">＋ Log status report</button></form>','s6')+
       panel('FIELD NOTES · '+entries.length+' RECORDS',history,'s6')+
       panel('A NOTE FROM THE SYSTEM','<p class="rpgmuted">This is a personal tracking journal, not a diagnosis engine. Patterns can be useful to discuss with a qualified healthcare professional. Your entries are saved in this browser on this device.</p>','s12')+'</div>';
   };
@@ -417,7 +416,7 @@
     return out.replace(/(<div class="modulegrid">[\s\S]*?)(<\/div>)$/, '$1'+tile+'$2');
   };
   home=window.home;
-  style.textContent += '.wellness-tile{color:#00eaff!important;border-color:#ff2aa6!important;background:linear-gradient(155deg,#3b1640,#10152d 72%)!important;box-shadow:inset 0 0 28px #ff2aa622,0 0 12px #00eaff33!important}.wellness-entry{margin:8px 0;padding:10px;background:#090d1b;border:1px solid #284b66}.wellness-entry summary{cursor:pointer;line-height:1.7}.wellness-edit{border-top:1px solid #284b66;margin-top:10px;padding-top:8px}';
+  style.textContent += '.wellness-tile{color:#00eaff!important;border-color:#ff2aa6!important;background:linear-gradient(155deg,#3b1640,#10152d 72%)!important;box-shadow:inset 0 0 28px #ff2aa622,0 0 12px #00eaff33!important}.wellness-tile i{width:76px!important;height:76px!important;font-size:36px!important;margin:4px 0 8px!important}.wellness-tile b{font-size:9px!important;line-height:1.15!important;letter-spacing:.01em!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important;padding:0 5px!important}.wellness-entry{margin:8px 0;padding:10px;background:#090d1b;border:1px solid #284b66}.wellness-entry summary{cursor:pointer;line-height:1.7}.wellness-edit{border-top:1px solid #284b66;margin-top:10px;padding-top:8px}';
   
   /* Money fields show a dollar prefix and accept cents, while storing numeric strings. */
   function dollarInputs(html,name,expectedLabel){
