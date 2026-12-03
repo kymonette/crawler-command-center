@@ -168,7 +168,7 @@
     const wellness=(db.wellness||[]).filter(x=>inMonth(x.date));
     const readingPages=(db.books||[]).reduce((n,b)=>n+(b.readingLog||[]).filter(x=>inMonth(x.date)).reduce((a,x)=>a+(+x.count||0),0),0);
     const finishedBooks=(db.books||[]).filter(b=>b.finishedDate&&inMonth(b.finishedDate)).map(b=>b.name).filter(Boolean);
-    return {xp:ev.reduce((n,e)=>n+(+e.amount||0),0),quests,habitCompletions,bosses:Math.max(bossRows.length,defeated.length),bossNames,achievements:achievementNames,wellnessEntries:wellness.length,dailyLogs:days.length,readingPages,finishedBooks,highlights:ev.slice(-5).map(e=>e.msg).filter(Boolean)};
+    return {xp:ev.reduce((n,e)=>n+(+e.amount||0),0),quests,habitCompletions,bosses:Math.max(bossRows.length,defeated.length),bossNames,achievements:achievementNames,wellnessEntries:wellness.length,dailyLogs:days.length,readingPages,finishedBooks,highlights:ev.slice(-5).map(e=>e.msg).filter(Boolean),achievementsCount:achievementNames.length};
   }
   function recapMonthKeys(){
     const keys=new Set();
@@ -182,7 +182,7 @@
   function previousRecapMonth(m){const d=new Date(m+'-01T12:00:00');d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
   function recapDelta(now,before,key){const a=+(now?.[key]||0),b=+(before?.[key]||0),diff=a-b;return (diff>0?'+':'')+diff}
   function recaps(){
-    const m=pageMonth||today().slice(0,7),saved=recapSnapshot(m),stats=saved||recapMonthStats(m),prevKey=previousRecapMonth(m),prev=recapSnapshot(prevKey)||recapMonthStats(prevKey),archived=!!saved;
+    const m=pageMonth||today().slice(0,7),saved=recapSnapshot(m),stats=saved||recapMonthStats(m),prevKey=previousRecapMonth(m),prev=recapSnapshot(prevKey)||recapMonthStats(prevKey),archived=!!saved;stats.achievementsCount=stats.achievementsCount??(stats.achievements||[]).length;
     const metric=(label,key)=>'<div class="stat"><span>'+label+'</span><b>'+((stats[key]??0).toLocaleString())+'</b></div>';
     const compare=(label,key)=>'<div class="stat"><span>'+label+'</span><b>'+recapDelta(stats,prev,key)+'</b></div>';
     const highlights=(stats.highlights||[]).map(esc2).join('<br>')||'No highlights recorded for this month.';
