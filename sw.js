@@ -1,5 +1,5 @@
-const CACHE = "crawler-command-center-v69";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.png", "./rpg.js?v=12", "./partner-inbox.js?v=18", "./notifications.js?v=7"];
+const CACHE = "crawler-command-center-v70";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.png", "./rpg.js?v=13", "./partner-inbox.js?v=19", "./notifications.js?v=7"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -51,7 +51,8 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   const isAppShell = event.request.mode === "navigate" ||
     url.pathname.endsWith("/index.html") ||
-    url.pathname.endsWith("/rpg.js");
+    url.pathname.endsWith("/rpg.js") ||
+    url.pathname.endsWith("/partner-inbox.js");
 
   if (isAppShell) {
     event.respondWith(
