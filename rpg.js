@@ -524,7 +524,7 @@
     /* Remove page-specific dashboard controls; the fixed bottom control is the only return button. */
     const view=document.getElementById('view');
     if(view)view.querySelectorAll('button').forEach(button=>{
-      const label=button.textContent.replace(/[^a-z]/gi,' ').replace(/\\s+/g,' ').trim().toUpperCase();
+      const label=button.textContent.replace(/[^a-z]/gi,' ').replace(/\s+/g,' ').trim().toUpperCase();
       if(label==='DASHBOARD'||label==='BACK TO DASHBOARD')button.remove();
     });
     globalDashboardBack.style.display=page==='home'?'none':'block';
