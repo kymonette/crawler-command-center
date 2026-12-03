@@ -537,7 +537,7 @@
     #view .modulegrid .module.wellness-tile b{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;font-size:9px!important;line-height:1.2!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;padding:0 4px!important;box-sizing:border-box!important}
   `;
   document.head.appendChild(finalTileStyle);
-  /* Safety net: keep every RPG dashboard tile present even if another home wrapper changes the markup. */
+  /* Keep the full RPG tile set inside the final dashboard grid. */
   const homeBeforeTileIntegrity=window.home;
   window.home=function(){
     let html=homeBeforeTileIntegrity();
@@ -551,9 +551,14 @@
     ];
     const missing=requiredTiles.filter(([id])=>!html.includes('data-id="'+id+'"'));
     if(missing.length){
-      const additions=missing.map(([id,ic,label])=>'<button class="module" data-id="'+id+'" onclick="go(\\''+id+'\\')"><i>'+ic+'</i><b>'+label+'</b></button>').join('');
-      const end=html.lastIndexOf('</div>');
-      if(end>=0) html=html.slice(0,end)+additions+html.slice(end);
+      const additions=missing.map(([id,ic,label])=>"<button class=\"module\" data-id=\""+id+"\" onclick=\"go('"+id+"')\"><i>"+ic+"</i><b>"+label+"</b></button>").join('');
+      const gridStart=html.lastIndexOf('<div class="modulegrid">');
+      const gridEnd=gridStart<0?-1:html.indexOf('</div>',gridStart);
+      if(gridStart>=0&&gridEnd>=0){
+        html=html.slice(0,gridEnd)+additions+html.slice(gridEnd);
+      }else{
+        html+='<div class="modulegrid">'+additions+'</div>';
+      }
     }
     return html;
   };
