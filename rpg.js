@@ -413,7 +413,7 @@
   const homeBeforeWellness=window.home;
   window.home=function(){
     const out=homeBeforeWellness();
-    const tile='<button class="module wellness-tile" data-id="wellness" onclick="go(\'wellness\')"><i>✚</i><b>STATUS EFFECTS</b></button>';
+    const tile='<button class="module wellness-tile" data-id="wellness" onclick="go(\'wellness\')"><i>✚</i><b>CRAWLER VITALITY ASSESSMENT</b></button>';
     return out.replace(/(<div class="modulegrid">[\s\S]*?)(<\/div>)$/, '$1'+tile+'$2');
   };
   home=window.home;
