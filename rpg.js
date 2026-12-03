@@ -503,3 +503,30 @@
   style.textContent += '.scratch-panel{padding:16px!important;margin-bottom:8px}.scratch-panel h3{margin-top:0}.scratch-panel input,.scratch-panel select{width:100%;box-sizing:border-box}.scratch-panel .big{font-size:42px;margin:8px 0}.scratch-group{margin:12px 0;padding:10px;border:1px solid #00dff044;background:#070b17}.scratch-group h4{margin:0 0 8px;color:#00eaff;font:700 12px Orbitron,sans-serif;letter-spacing:.12em}.scratch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid #29445b}.scratch-row:last-child{border-bottom:0}.scratch-row label{display:flex;align-items:center;gap:10px;min-width:0;flex:1;color:#e8f7ff}.scratch-row input[type=checkbox]{width:20px;min-width:20px;height:20px;accent-color:#00eaff}.scratch-done{text-decoration:line-through;opacity:.55}.scratch-delete{padding:4px 10px;min-width:34px}.scratch-tile{color:#00eaff!important;border-color:#f5ff00!important;background:linear-gradient(155deg,#34300a,#10152d 72%)!important;box-shadow:inset 0 0 28px #f5ff0018,0 0 12px #00eaff33!important}';
 
 })();
+
+  /* GLOBAL DASHBOARD RETURN — one persistent bottom control on every module. */
+  const globalBackStyle=document.createElement('style');
+  globalBackStyle.textContent=`
+    .wrap{padding-bottom:96px}
+    #dccGlobalDashboardBack{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:1000;min-width:190px;padding:12px 20px;border:1px solid #00eaff;background:linear-gradient(120deg,#25143b,#102d3c);color:#eaffff;font:700 11px system-ui;letter-spacing:.12em;box-shadow:0 0 18px #00dfff55,inset 0 0 14px #ff2aa622;border-radius:24px;cursor:pointer}
+    #dccGlobalDashboardBack:active{transform:translateX(-50%) scale(.98)}
+    @media(min-width:700px){#dccGlobalDashboardBack{left:auto;right:24px;transform:none}#dccGlobalDashboardBack:active{transform:scale(.98)}}
+  `;
+  document.head.appendChild(globalBackStyle);
+  const globalDashboardBack=document.createElement('button');
+  globalDashboardBack.id='dccGlobalDashboardBack';
+  globalDashboardBack.type='button';
+  globalDashboardBack.textContent='⌂  BACK TO DASHBOARD';
+  globalDashboardBack.onclick=()=>{go('home');window.scrollTo({top:0,behavior:'smooth'})};
+  document.body.appendChild(globalDashboardBack);
+  const renderBeforeGlobalDashboardBack=window.render;
+  window.render=function(){
+    renderBeforeGlobalDashboardBack();
+    /* Remove page-specific duplicates so every module uses the same bottom control. */
+    $id('view').querySelectorAll('button').forEach(button=>{
+      if(button.textContent.trim().replace(/^←\\s*/, '').toUpperCase()==='BACK TO DASHBOARD')button.remove();
+    });
+    globalDashboardBack.style.display=page==='home'?'none':'block';
+  };
+  render=window.render;
+  render();
