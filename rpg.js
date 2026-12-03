@@ -167,7 +167,7 @@
     const achievementNames=unlockRows.map(([id])=>defs.find(a=>a[0]===id)?.[1]||id);
     const wellness=(db.wellness||[]).filter(x=>inMonth(x.date));
     const readingPages=(db.books||[]).reduce((n,b)=>n+(b.readingLog||[]).filter(x=>inMonth(x.date)).reduce((a,x)=>a+(+x.count||0),0),0);
-    const finishedBooks=[...new Set([...(db.books||[]).filter(b=>b.finishedDate&&inMonth(b.finishedDate)).map(b=>b.name),...ev.filter(e=>String(e.msg||'').startsWith('Book finished:')).map(e=>String(e.msg).replace(/^Book finished:\\s*/,''))].filter(Boolean))];
+    const finishedBooks=[...new Set([...(db.books||[]).filter(b=>b.finishedDate&&inMonth(b.finishedDate)).map(b=>b.name),...ev.filter(e=>String(e.msg||'').startsWith('Book finished:')).map(e=>String(e.msg).slice('Book finished:'.length).trim())].filter(Boolean))];
     return {xp:ev.reduce((n,e)=>n+(+e.amount||0),0),quests,habitCompletions,bosses:Math.max(bossRows.length,defeated.length),bossNames,achievements:achievementNames,wellnessEntries:wellness.length,dailyLogs:days.length,readingPages,finishedBooks,highlights:ev.slice(-5).map(e=>e.msg).filter(Boolean),achievementsCount:achievementNames.length};
   }
   function recapMonthKeys(){
