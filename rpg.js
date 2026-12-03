@@ -107,7 +107,7 @@
   function award(id,amount,msg){if(db.rpg.xpEvents.some(e=>e.id===id))return;db.rpg.xpEvents.push({id,amount:Math.max(0,+amount||0),date:new Date().toISOString(),msg});log(msg+' · +'+amount+' XP','XP')}
   function check(){defs.forEach(a=>{if(!db.rpg.unlocks[a[0]]&&a[4]()){db.rpg.unlocks[a[0]]=new Date().toISOString();award('achievement:'+a[0],rarityXP[a[3]],'Achievement unlocked: '+a[1])}})}
   const oldBookStatus=window.setBookStatus,oldMarkCooked=window.markCooked;
-  window.setBookStatus=function(i,v){const b=db.books[i];oldBookStatus(i,v);if(b&&v==='Finished'){award('book-finished:'+String(b.name).toLowerCase(),50,'Book finished: '+b.name);check();save();render()}};
+  window.setBookStatus=function(i,v){const b=db.books[i];oldBookStatus(i,v);if(b&&v==='Finished'){b.finishedDate=b.finishedDate||today();award('book-finished:'+String(b.name).toLowerCase(),50,'Book finished: '+b.name);check();save();render()}};
   window.markCooked=function(i){const r=db.recipes[i];oldMarkCooked(i);if(r){award('recipe-first-cook:'+String(r.name).toLowerCase(),10,'First cook logged: '+r.name);check();save();render()}};
   const oldTaskDone=window.taskDone,oldToggleTask=window.toggleTask,oldHabitToggle=window.habitToggle;
   window.taskDone=function(id,v){const t=dRec().todo.find(x=>x.id===id);if(t){t.done=v;if(v)award('quest:'+id,10,'Daily quest completed: '+t.text)}save();check();render()};
@@ -158,8 +158,8 @@
     const inMonth=d=>String(d||'').slice(0,7)===m;
     const ev=db.rpg.xpEvents.filter(e=>inMonth(e.date));
     const days=Object.entries(db.daily||{}).filter(([d])=>inMonth(d));
-    const quests=days.reduce((n,[,d])=>n+(d.todo||[]).filter(t=>t.done).length,0);
-    const habitCompletions=(db.habits||[]).reduce((n,h)=>n+(h.done||[]).filter(inMonth).length,0);
+    const quests=Math.max(days.reduce((n,[,d])=>n+(d.todo||[]).filter(t=>t.done).length,0),ev.filter(e=>String(e.msg||'').startsWith('Daily quest completed:')).length);
+    const habitCompletions=Math.max((db.habits||[]).reduce((n,h)=>n+(h.done||[]).filter(inMonth).length,0),ev.filter(e=>String(e.id||'').startsWith('habit:')).length);
     const bossRows=(db.rpg.trophies||[]).filter(t=>inMonth(t.date));
     const defeated=(db.rpg.bosses||[]).filter(b=>inMonth(b.defeatedAt));
     const bossNames=[...new Set([...bossRows.map(t=>t.name),...defeated.map(b=>b.name)].filter(Boolean))];
@@ -167,7 +167,7 @@
     const achievementNames=unlockRows.map(([id])=>defs.find(a=>a[0]===id)?.[1]||id);
     const wellness=(db.wellness||[]).filter(x=>inMonth(x.date));
     const readingPages=(db.books||[]).reduce((n,b)=>n+(b.readingLog||[]).filter(x=>inMonth(x.date)).reduce((a,x)=>a+(+x.count||0),0),0);
-    const finishedBooks=(db.books||[]).filter(b=>b.finishedDate&&inMonth(b.finishedDate)).map(b=>b.name).filter(Boolean);
+    const finishedBooks=[...new Set([...(db.books||[]).filter(b=>b.finishedDate&&inMonth(b.finishedDate)).map(b=>b.name),...ev.filter(e=>String(e.msg||'').startsWith('Book finished:')).map(e=>String(e.msg).replace(/^Book finished:\\s*/,''))].filter(Boolean))];
     return {xp:ev.reduce((n,e)=>n+(+e.amount||0),0),quests,habitCompletions,bosses:Math.max(bossRows.length,defeated.length),bossNames,achievements:achievementNames,wellnessEntries:wellness.length,dailyLogs:days.length,readingPages,finishedBooks,highlights:ev.slice(-5).map(e=>e.msg).filter(Boolean),achievementsCount:achievementNames.length};
   }
   function recapMonthKeys(){
