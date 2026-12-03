@@ -257,7 +257,41 @@
     return panel('ACTIVE QUESTS',progress+(body||'<p class="rpgmuted">No active quests. Suspiciously peaceful. Add one on the Daily Page quest board.</p>'),'s12');
   }
   const previousHome=window.home;
-  window.home=function(){return systemAnnouncerPanel()+dashboardDailyPanel()+previousHome()};
+    // HABIT SASS ENGINE: nudge when daily habits have been left unchecked for several days.
+  const missedHabitMessages={
+    2:["Two days of untouched habit boxes. The System calls this a routine in witness protection.","Your habits have been unattended for two days. Bold choice. Poor follow-through.","Two days missing. The habit tracker is starting to think you were just browsing."],
+    3:["Three days. Those habits are not going to complete themselves, despite your apparent expectations.","The System has detected a three-day habit drought. Your consistency has left the chat.","Three days of unchecked boxes. At this point the checkboxes are decorative."],
+    4:["Four days without a habit check-in. The System has stopped believing this is a scheduling issue.","Your habits have been missing long enough to qualify as a side quest you keep avoiding."],
+    5:["Five days. The routine has become folklore. Nobody's seen it, but people remember it existed."],
+    6:["Six days. Your habit tracker would file a missing-person report, if it had hands."],
+    7:["A full week without habit check-ins. The System is updating your status to 'theoretical routine'."]
+  };
+  function missedHabitGap(){
+    const daily=(db.habits||[]).filter(h=>(h.freq||'Daily')==='Daily');
+    if(!daily.length)return 0;
+    let gap=0,d=new Date();d.setDate(d.getDate()-1);
+    for(let j=0;j<7;j++){
+      const key=dateKey(d);
+      if(daily.some(h=>(h.done||[]).includes(key)))break;
+      gap++;d.setDate(d.getDate()-1);
+    }
+    return gap;
+  }
+  function maybeBroadcastMissedHabits(){
+    db.rpg.lastHabitNudgeDate??='';db.rpg.lastHabitReturnDate??='';
+    const gap=missedHabitGap(),doneToday=(db.habits||[]).some(h=>(h.freq||'Daily')==='Daily'&&(h.done||[]).includes(today()));
+    if(gap>=2&&db.rpg.lastHabitNudgeDate!==today()){
+      const tier=Math.min(7,gap),pool=missedHabitMessages[tier]||missedHabitMessages[7];
+      const message=pool[Math.floor(Math.random()*pool.length)];
+      log('HABIT CHECK-IN · '+gap+' days without a daily habit completion. '+message,'MISSED HABITS');
+      db.rpg.lastHabitNudgeDate=today();save();
+    }else if(doneToday&&db.rpg.lastHabitNudgeDate&&db.rpg.lastHabitReturnDate!==today()){
+      const message=missedReturnMessages[Math.floor(Math.random()*missedReturnMessages.length)];
+      log('HABITS RESUMED · A daily habit was checked off. '+message,'HABIT RETURN');
+      db.rpg.lastHabitReturnDate=today();save();
+    }
+  }
+    window.home=function(){maybeBroadcastMissedHabits();return systemAnnouncerPanel()+dashboardDailyPanel()+previousHome()};
   const previousDaily=window.daily;
   window.daily=function(){
     let out=previousDaily();
