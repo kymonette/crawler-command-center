@@ -416,7 +416,7 @@
     return out.replace(/(<div class="modulegrid">[\s\S]*?)(<\/div>)$/, '$1'+tile+'$2');
   };
   home=window.home;
-  style.textContent += '.wellness-tile{color:#00eaff!important;border-color:#ff2aa6!important;background:linear-gradient(155deg,#3b1640,#10152d 72%)!important;box-shadow:inset 0 0 28px #ff2aa622,0 0 12px #00eaff33!important}.wellness-tile i{width:76px!important;height:76px!important;font-size:36px!important;margin:4px 0 8px!important}.wellness-tile b{font-size:9px!important;line-height:1.15!important;letter-spacing:.01em!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important;padding:0 5px!important}.wellness-entry{margin:8px 0;padding:10px;background:#090d1b;border:1px solid #284b66}.wellness-entry summary{cursor:pointer;line-height:1.7}.wellness-edit{border-top:1px solid #284b66;margin-top:10px;padding-top:8px}';
+  style.textContent += '.wellness-tile{color:#00eaff!important;border-color:#ff2aa6!important;background:linear-gradient(155deg,#3b1640,#10152d 72%)!important;box-shadow:inset 0 0 28px #ff2aa622,0 0 12px #00eaff33!important}.wellness-tile{aspect-ratio:1/1!important;min-height:148px!important;padding:10px 5px!important;align-content:center!important;gap:0!important}.wellness-tile i{width:54px!important;height:54px!important;font-size:27px!important;margin:2px 0 7px!important;flex:none!important}.wellness-tile b{display:block!important;width:100%!important;font-size:8px!important;line-height:1.2!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;max-width:100%!important;padding:0 4px!important;text-align:center!important;flex:none!important}.wellness-entry{margin:8px 0;padding:10px;background:#090d1b;border:1px solid #284b66}.wellness-entry summary{cursor:pointer;line-height:1.7}.wellness-edit{border-top:1px solid #284b66;margin-top:10px;padding-top:8px}';
   
   /* Money fields show a dollar prefix and accept cents, while storing numeric strings. */
   function dollarInputs(html,name,expectedLabel){
@@ -523,7 +523,7 @@
     renderBeforeGlobalDashboardBack();
     /* Remove page-specific duplicates so every module uses the same bottom control. */
     $id('view').querySelectorAll('button').forEach(button=>{
-      if(button.textContent.trim().replace(/^←\\s*/, '').toUpperCase()==='BACK TO DASHBOARD')button.remove();
+      if(button.textContent.replace(/[←⌂]/g,'').replace(/\s+/g,' ').trim().toUpperCase()==='BACK TO DASHBOARD')button.remove();
     });
     globalDashboardBack.style.display=page==='home'?'none':'block';
   };
