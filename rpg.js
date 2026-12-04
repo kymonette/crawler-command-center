@@ -674,4 +674,44 @@
     #view .modulegrid .module.wellness-tile b{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;font-size:9px!important;line-height:1.2!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;padding:0 4px!important;box-sizing:border-box!important}
   `;
   document.head.appendChild(finalTileStyle);
+
+  /* HOME DASHBOARD NEON FRAMES — apply after every dashboard renderer/wrapper has finished. */
+  const homeNeonStyle=document.createElement('style');
+  homeNeonStyle.textContent=`
+    #view.home-dashboard .home-neon-panel{
+      border:2px solid var(--home-neon)!important;
+      border-radius:12px!important;
+      background:linear-gradient(145deg,#11172df7,#080b19f7)!important;
+      box-shadow:inset 0 0 22px color-mix(in srgb,var(--home-neon) 13%,transparent),0 0 9px color-mix(in srgb,var(--home-neon) 62%,transparent),0 0 20px color-mix(in srgb,var(--home-neon) 24%,transparent)!important;
+    }
+    #view.home-dashboard .home-neon-panel:before,
+    #view.home-dashboard .home-neon-panel:after{
+      border-color:var(--home-neon)!important;
+      filter:drop-shadow(0 0 5px var(--home-neon))!important;
+    }
+    #view.home-dashboard .home-neon-panel h3{
+      color:var(--home-neon)!important;
+      text-shadow:0 0 10px var(--home-neon)!important;
+    }
+    @media(hover:hover){#view.home-dashboard .home-neon-panel:hover{box-shadow:inset 0 0 25px color-mix(in srgb,var(--home-neon) 18%,transparent),0 0 13px var(--home-neon),0 0 25px color-mix(in srgb,var(--home-neon) 32%,transparent)!important}}
+  `;
+  document.head.appendChild(homeNeonStyle);
+  const renderWithHomeNeon=window.render;
+  window.render=function(){
+    renderWithHomeNeon();
+    const view=document.getElementById('view');
+    if(!view)return;
+    view.classList.toggle('home-dashboard',page==='home');
+    if(page==='home'){
+      const accents=['#00eaff','#ff2aa6','#f5ff00','#ff9d00','#b66bff','#00f5a8','#398dff'];
+      view.querySelectorAll('.panel').forEach((panel,index)=>{
+        panel.classList.add('home-neon-panel');
+        panel.style.setProperty('--home-neon',accents[index%accents.length]);
+      });
+    }else{
+      view.querySelectorAll('.home-neon-panel').forEach(panel=>panel.classList.remove('home-neon-panel'));
+    }
+  };
+  render=window.render;
   render();
+
