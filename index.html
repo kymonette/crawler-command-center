@@ -134,74 +134,58 @@ input,textarea,select{border-color:#00dff066;background:#050914}label{color:#00d
   #view.home-dashboard > .grid > .panel{border-radius:10px;box-shadow:inset 0 0 18px color-mix(in srgb,var(--home-neon) 9%,transparent),0 0 6px color-mix(in srgb,var(--home-neon) 38%,transparent)!important}
 }
 
-/* DAILY XP — dense faceted glitter foil, not dotted sparkle */
+/* DAILY XP — high-shine liquid chrome finish */
 .wrap > .bar{
   height:15px!important;
   position:relative;
   overflow:hidden!important;
-  border:1px solid #c9fbff!important;
-  border-radius:4px!important;
-  background:linear-gradient(180deg,#080b19,#17152d 50%,#080b19)!important;
-  box-shadow:0 0 7px #00eaffaa,0 0 15px #a45cff88,0 0 25px #ff2aa655,inset 0 1px 4px #000!important;
+  border:1px solid #bafaff!important;
+  border-radius:5px!important;
+  background:linear-gradient(180deg,#050713,#15152a 48%,#050713)!important;
+  box-shadow:0 0 8px #00eaffbb,0 0 18px #8c4dff88,0 0 28px #ff2aa655,inset 0 2px 5px #000!important;
 }
 .wrap > .bar #xp{
   position:relative;
   overflow:hidden;
-  border-radius:2px;
+  border-radius:3px;
   background:
-    linear-gradient(180deg,#ffffffa8 0%,#ffffff20 20%,#08091d22 56%,#ffffff45 100%),
-    linear-gradient(105deg,#ff35b7 0%,#8e42ff 15%,#00dcff 31%,#fff16a 46%,#ff65d0 61%,#42f3ff 77%,#bd78ff 91%,#ff35b7 100%)!important;
-  background-size:100% 100%,260% 100%;
+    linear-gradient(180deg,#ffffff 0%,#ffffffb8 9%,#ffffff20 24%,#08091b20 47%,#ffffff42 68%,#ffffffd9 84%,#ffffff50 100%),
+    linear-gradient(100deg,#ff36b8 0%,#a34dff 22%,#00eaff 48%,#f5ff75 68%,#ff55c8 86%,#ff36b8 100%)!important;
+  background-size:100% 100%,220% 100%;
   background-position:0 0,0% 50%;
-  box-shadow:inset 0 1px 3px #ffffffee,inset 0 -3px 5px #07091bcc,0 0 9px #00eaffcc,0 0 18px #ff2aa6aa!important;
+  box-shadow:inset 0 2px 3px #ffffff,inset 0 -3px 5px #050617aa,0 0 10px #00eaffdd,0 0 20px #ff2aa6bb!important;
   transition:width .45s ease;
-  animation:dailyXpPrism 4.5s linear infinite;
+  animation:dailyXpChrome 5s ease-in-out infinite alternate;
 }
 .wrap > .bar #xp:before{
   content:"";
   position:absolute;
   inset:0;
-  background-image:
-    repeating-conic-gradient(from 18deg at 50% 50%,#ffffffc9 0deg 2deg,#d9ffff80 2deg 4deg,transparent 4deg 13deg,#ffdcff99 13deg 15deg,transparent 15deg 25deg),
-    repeating-conic-gradient(from 7deg at 50% 50%,#fff7 0deg 1.5deg,transparent 1.5deg 17deg,#b9faff88 17deg 19deg,transparent 19deg 32deg),
-    repeating-linear-gradient(118deg,transparent 0 3px,#ffffff45 3.5px,#ffffff08 4px,transparent 5px 8px),
-    linear-gradient(100deg,#ffb7ef33,#b8ffff44,#fff4a633,#e8baff44);
-  background-size:9px 9px,13px 11px,100% 100%,100% 100%;
-  background-position:0 0,4px 3px,0 0,0 0;
-  background-blend-mode:screen,screen,screen,overlay;
-  opacity:.92;
+  background:linear-gradient(108deg,transparent 0%,#ffffff08 25%,#ffffffd9 43%,#ffffff 48%,#d9ffffdd 51%,#ffffff44 56%,transparent 72%);
+  transform:translateX(-115%);
   mix-blend-mode:screen;
   pointer-events:none;
-  animation:dailyXpFacets 2.8s steps(3,end) infinite;
+  animation:dailyXpGloss 2.8s cubic-bezier(.4,0,.2,1) infinite;
 }
 .wrap > .bar #xp:after{
   content:"";
   position:absolute;
-  inset:-45% -70%;
-  background:
-    linear-gradient(112deg,transparent 38%,#ffffff08 43%,#ffffffee 48%,#d5ffffbb 50%,#ffdcff99 52%,#ffffff08 57%,transparent 62%);
-  transform:translateX(-58%);
+  inset:0;
+  background:linear-gradient(180deg,#ffffff66 0%,transparent 38%,#05061722 70%,#ffffff55 100%);
+  box-shadow:inset 0 1px 0 #ffffffdd,inset 0 -1px 0 #ffffff77;
   pointer-events:none;
-  mix-blend-mode:screen;
-  animation:dailyXpFlash 2.35s ease-in-out infinite;
 }
-@keyframes dailyXpPrism{
-  0%{background-position:0 0,0% 50%;filter:saturate(1.25) brightness(1)}
-  50%{background-position:0 0,100% 50%;filter:saturate(1.75) brightness(1.25)}
-  100%{background-position:0 0,200% 50%;filter:saturate(1.25) brightness(1)}
+@keyframes dailyXpChrome{
+  0%{background-position:0 0,0% 50%;filter:brightness(1) saturate(1.15)}
+  100%{background-position:0 0,100% 50%;filter:brightness(1.3) saturate(1.5)}
 }
-@keyframes dailyXpFacets{
-  0%{background-position:0 0,4px 3px,0 0,0 0;filter:brightness(1)}
-  50%{background-position:3px 2px,1px 5px,0 0,0 0;filter:brightness(1.75)}
-  100%{background-position:0 0,4px 3px,0 0,0 0;filter:brightness(1.15)}
-}
-@keyframes dailyXpFlash{
-  0%,10%{transform:translateX(-68%);opacity:0}
-  35%{opacity:1}
-  72%,100%{transform:translateX(68%);opacity:0}
+@keyframes dailyXpGloss{
+  0%,14%{transform:translateX(-115%);opacity:0}
+  30%{opacity:1}
+  68%,100%{transform:translateX(115%);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
-  .wrap > .bar #xp,.wrap > .bar #xp:before,.wrap > .bar #xp:after{animation:none}
+  .wrap > .bar #xp,.wrap > .bar #xp:before{animation:none}
 }
 
 </style><style>
