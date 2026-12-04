@@ -188,6 +188,67 @@ input,textarea,select{border-color:#00dff066;background:#050914}label{color:#00d
   .wrap > .bar #xp,.wrap > .bar #xp:before{animation:none}
 }
 
+
+/* SYSTEM AI TRANSMISSIONS — brighter contrast and readable feed */
+.system-announcer .system-announcer-message{
+  color:#ffffff!important;
+  font-size:clamp(18px,2.2vw,21px)!important;
+  line-height:1.55!important;
+  font-weight:800!important;
+  text-shadow:0 1px 2px #000,0 0 10px #00eaff55!important;
+  background:linear-gradient(100deg,#ff2aa62b 0%,#00eaff1b 55%,#b66bff18 100%)!important;
+  border-left:4px solid #f5ff00!important;
+  padding:15px 17px!important;
+}
+.system-announcer .rpgmuted{
+  color:#d5e6f7!important;
+  font-size:12px!important;
+  line-height:1.5!important;
+  text-shadow:0 1px 2px #000;
+}
+.system-announcer .system-feed{
+  border-top:1px solid #00eaff88!important;
+  gap:7px!important;
+}
+.system-announcer .system-feed-row{
+  background:linear-gradient(100deg,#10253a 0%,#17152e 100%)!important;
+  border:1px solid #00cfe866!important;
+  border-left:3px solid #00eaff!important;
+  border-radius:5px;
+  color:#f3f8ff!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:1.5!important;
+  padding:10px 12px!important;
+  text-shadow:0 1px 2px #000;
+  box-shadow:inset 0 0 14px #00eaff12,0 0 8px #00eaff16!important;
+}
+.system-announcer .system-feed-row:nth-child(even){
+  border-left-color:#ff55c8!important;
+  border-color:#ff55c855!important;
+  background:linear-gradient(100deg,#32152f 0%,#17152e 100%)!important;
+  box-shadow:inset 0 0 14px #ff2aa612,0 0 8px #ff2aa616!important;
+}
+.system-announcer .system-feed-row small{
+  color:#8ff7ff!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  text-shadow:0 0 8px #00eaff88;
+}
+.system-announcer-head b{
+  color:#ff8bd8!important;
+  text-shadow:0 0 12px #ff2aa6aa!important;
+}
+.system-announcer-head small{
+  color:#8ff7ff!important;
+  text-shadow:0 0 9px #00eaff88;
+}
+@media(max-width:560px){
+  .system-announcer .system-announcer-message{font-size:17px!important;line-height:1.5!important;padding:12px!important}
+  .system-announcer .system-feed-row{font-size:13px!important;line-height:1.45!important;padding:9px!important}
+  .system-announcer .system-feed-row small{font-size:9px!important}
+}
+
 </style><style>
 /* HABITS: keep all seven daily checkboxes in one compact horizontal row. */
 .habit-entry{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px!important}
