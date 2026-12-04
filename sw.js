@@ -1,5 +1,5 @@
-const CACHE = "crawler-command-center-v87";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.png", "./rpg.js?v=28", "./partner-inbox.js?v=21", "./notifications.js?v=7"];
+const CACHE = "crawler-command-center-v88";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.png", "./rpg.js?v=28", "./partner-inbox.js?v=22", "./notifications.js?v=7"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
