@@ -21,7 +21,7 @@
       month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit"
     });
   };
-  const state = { client:null, user:null, messages:[], loading:false, sending:false, composeOpen:true, error:"", note:"", unread:0 };
+  const state = { client:null, user:null, messages:[], loading:false, sending:false, composeOpen:true, error:"", note:"", unread:0, channel:null };
   const lastReadKey = () => "partner-inbox-last-read-" + (state.user?.id || "guest");
   let initialized = false;
 
@@ -208,6 +208,30 @@
         currentNotice.className = "partner-status";
         currentNotice.textContent = "";
       }
+    }
+  }
+
+  function subscribeToMessages() {
+    if (!state.client || !state.user || state.channel) return;
+    try {
+      state.channel = state.client.channel("partner-inbox-" + PAIR_ID)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "partner_messages",
+          filter: "pair_id=eq." + PAIR_ID
+        }, payload => {
+          const message = payload?.new;
+          if (!message?.id || state.messages.some(m => m.id === message.id)) return;
+          state.messages.push(message);
+          state.messages.sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+          if (message.sender_id !== state.user?.id) state.unread += 1;
+          updateTileBadge();
+          renderConversation();
+        })
+        .subscribe();
+    } catch (_) {
+      state.channel = null; // The regular refresh loop remains the fallback.
     }
   }
 
