@@ -134,53 +134,76 @@ input,textarea,select{border-color:#00dff066;background:#050914}label{color:#00d
   #view.home-dashboard > .grid > .panel{border-radius:10px;box-shadow:inset 0 0 18px color-mix(in srgb,var(--home-neon) 9%,transparent),0 0 6px color-mix(in srgb,var(--home-neon) 38%,transparent)!important}
 }
 
-/* DAILY XP — restrained holographic trading-card foil */
+/* DAILY XP — bold holographic glitter, like a rare foil card */
 .wrap > .bar{
-  height:12px!important;
+  height:14px!important;
   position:relative;
   overflow:hidden!important;
-  border:1px solid #6d7792!important;
-  border-radius:3px!important;
-  background:linear-gradient(180deg,#080b16,#151a2b 52%,#080b16)!important;
-  box-shadow:inset 0 1px 4px #000,0 0 8px #00eaff18!important;
+  border:1px solid #b9faff!important;
+  border-radius:4px!important;
+  background:linear-gradient(180deg,#080b19,#17152d 50%,#080b19)!important;
+  box-shadow:0 0 5px #00eaff88,0 0 13px #8b5cff66,0 0 22px #ff2aa633,inset 0 1px 4px #000!important;
 }
 .wrap > .bar #xp{
   position:relative;
   overflow:hidden;
   border-radius:2px;
   background:
-    linear-gradient(180deg,#ffffff65 0%,#ffffff08 32%,#05081735 100%),
-    linear-gradient(105deg,#5b3a83 0%,#397d9b 18%,#a1a5c8 31%,#b05c91 43%,#397e91 57%,#b7a66a 70%,#5666a0 84%,#8c5b9e 100%)!important;
-  background-size:100% 100%,240% 100%;
+    linear-gradient(180deg,#ffffff9c 0%,#ffffff20 22%,#08091d33 58%,#ffffff35 100%),
+    linear-gradient(105deg,#ff42bc 0%,#8c55ff 16%,#00eaff 32%,#faff77 47%,#ff7ad9 62%,#55f5ff 78%,#c58aff 91%,#ff42bc 100%)!important;
+  background-size:100% 100%,260% 100%;
   background-position:0 0,0% 50%;
-  box-shadow:inset 0 1px 2px #ffffff9c,inset 0 -2px 4px #03051199,0 0 7px #7b8dff55!important;
+  box-shadow:inset 0 1px 3px #ffffffdd,inset 0 -3px 5px #07091b99,0 0 8px #00eaffaa,0 0 15px #ff2aa688!important;
   transition:width .45s ease;
-  animation:dailyXpFoilShift 8s ease-in-out infinite alternate;
+  animation:dailyXpPrism 5s linear infinite;
 }
 .wrap > .bar #xp:before{
   content:"";
   position:absolute;
   inset:0;
-  background:
-    repeating-linear-gradient(115deg,transparent 0 5px,#ffffff0a 6px,#ffffff0a 7px,transparent 8px 13px),
-    linear-gradient(112deg,transparent 0%,#ffffff08 28%,#ffffff70 47%,#b8faff35 51%,#ffffff08 65%,transparent 82%);
-  background-size:100% 100%,220% 100%;
-  background-position:0 0,-140% 0;
+  background-image:
+    radial-gradient(circle at 7% 32%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 17% 76%,#fff8d8 0 1px,transparent 2px),
+    radial-gradient(circle at 29% 21%,#fff 0 1.2px,transparent 2.3px),
+    radial-gradient(circle at 43% 68%,#dfffff 0 1px,transparent 2px),
+    radial-gradient(circle at 56% 35%,#fff 0 1.2px,transparent 2.3px),
+    radial-gradient(circle at 68% 78%,#fff4c2 0 1px,transparent 2px),
+    radial-gradient(circle at 81% 24%,#fff 0 1.2px,transparent 2.3px),
+    radial-gradient(circle at 93% 62%,#e7ffff 0 1px,transparent 2px),
+    repeating-linear-gradient(125deg,transparent 0 7px,#ffffff24 8px,#ffffff24 9px,transparent 10px 15px);
+  background-size:100% 100%;
   mix-blend-mode:screen;
+  opacity:.9;
   pointer-events:none;
-  animation:dailyXpFoilSweep 5.5s ease-in-out infinite;
+  animation:dailyXpGlitter 1.8s steps(2,end) infinite;
 }
-@keyframes dailyXpFoilShift{
-  0%{background-position:0 0,0% 50%;filter:saturate(.88) brightness(.92)}
-  100%{background-position:0 0,100% 50%;filter:saturate(1.18) brightness(1.08)}
+.wrap > .bar #xp:after{
+  content:"";
+  position:absolute;
+  inset:-30% -60%;
+  background:linear-gradient(110deg,transparent 39%,#ffffff12 44%,#ffffffd9 49%,#c9ffff99 51%,#ffdcff66 54%,transparent 60%);
+  transform:translateX(-55%);
+  pointer-events:none;
+  mix-blend-mode:screen;
+  animation:dailyXpFlash 2.7s ease-in-out infinite;
 }
-@keyframes dailyXpFoilSweep{
-  0%,18%{background-position:0 0,-140% 0;opacity:.35}
-  65%{opacity:.85}
-  100%{background-position:0 0,140% 0;opacity:.4}
+@keyframes dailyXpPrism{
+  0%{background-position:0 0,0% 50%;filter:saturate(1.1) brightness(.98)}
+  50%{background-position:0 0,100% 50%;filter:saturate(1.5) brightness(1.2)}
+  100%{background-position:0 0,200% 50%;filter:saturate(1.1) brightness(.98)}
+}
+@keyframes dailyXpGlitter{
+  0%{opacity:.55;filter:brightness(.9)}
+  50%{opacity:1;filter:brightness(1.8)}
+  100%{opacity:.72;filter:brightness(1.15)}
+}
+@keyframes dailyXpFlash{
+  0%,12%{transform:translateX(-65%);opacity:0}
+  38%{opacity:.95}
+  72%,100%{transform:translateX(65%);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
-  .wrap > .bar #xp,.wrap > .bar #xp:before{animation:none}
+  .wrap > .bar #xp,.wrap > .bar #xp:before,.wrap > .bar #xp:after{animation:none}
 }
 
 </style><style>
