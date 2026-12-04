@@ -525,12 +525,15 @@
       if (client) {
         client.auth.getSession().then(({ data }) => {
           state.user = data?.session?.user || null;
+          if (state.user) subscribeToMessages();
           if (state.user) loadMessages(document.body.dataset.page === "partnerInbox").then(() => {
             if (document.body.dataset.page === "partnerInbox" && typeof window.render === "function") window.render();
           });
         });
         client.auth.onAuthStateChange((_event, session) => {
           state.user = session?.user || null;
+          if (state.channel) { state.client.removeChannel(state.channel); state.channel = null; }
+          if (state.user) subscribeToMessages();
           window.dispatchEvent(new Event("partnerInboxAuthChanged"));
           if (state.user) loadMessages(document.body.dataset.page === "partnerInbox");
           else { state.messages = []; state.unread = 0; updateTileBadge(); }
