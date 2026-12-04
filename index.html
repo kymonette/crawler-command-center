@@ -133,6 +133,69 @@ input,textarea,select{border-color:#00dff066;background:#050914}label{color:#00d
 @media(max-width:560px){
   #view.home-dashboard > .grid > .panel{border-radius:10px;box-shadow:inset 0 0 18px color-mix(in srgb,var(--home-neon) 9%,transparent),0 0 6px color-mix(in srgb,var(--home-neon) 38%,transparent)!important}
 }
+
+/* DAILY XP — animated neon glitter and starbursts */
+.wrap > .bar{
+  height:11px!important;
+  border:1px solid #00eaff99!important;
+  border-radius:10px;
+  overflow:visible!important;
+  position:relative;
+  background:linear-gradient(90deg,#090b18,#10152b)!important;
+  box-shadow:0 0 8px #00eaff33,inset 0 0 7px #000;
+}
+.wrap > .bar #xp{
+  position:relative;
+  overflow:visible;
+  border-radius:10px;
+  background:linear-gradient(90deg,#ff2aa6 0%,#b66bff 35%,#00eaff 72%,#f5ff00 100%)!important;
+  background-size:200% 100%;
+  box-shadow:0 0 7px #ff2aa6,0 0 13px #00eaff99,inset 0 1px 3px #ffffff99;
+  animation:dailyXpAurora 3.2s linear infinite;
+  transition:width .45s ease;
+}
+.wrap > .bar #xp:before{
+  content:"";
+  position:absolute;
+  inset:-1px 0;
+  border-radius:inherit;
+  background:
+    radial-gradient(circle at 12% 45%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 29% 25%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 47% 75%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 66% 32%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 84% 65%,#fff 0 1px,transparent 2px),
+    linear-gradient(110deg,transparent 25%,#ffffffbb 47%,transparent 58%);
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,220% 100%;
+  background-position:0 0,0 0,0 0,0 0,0 0,-180% 0;
+  background-repeat:no-repeat;
+  mix-blend-mode:screen;
+  animation:dailyXpShimmer 2.6s ease-in-out infinite;
+  pointer-events:none;
+}
+.wrap > .bar #xp:after{
+  content:"✦";
+  position:absolute;
+  right:3px;
+  top:-8px;
+  color:#fffde0;
+  font:12px Georgia,serif;
+  line-height:1;
+  text-shadow:0 0 4px #fff,0 0 8px #00eaff,0 0 13px #ff2aa6;
+  animation:dailyXpTwinkle 1.15s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes dailyXpAurora{to{background-position:200% 0}}
+@keyframes dailyXpShimmer{
+  0%,12%{background-position:0 0,0 0,0 0,0 0,0 0,-180% 0;opacity:.45}
+  55%{opacity:1}
+  100%{background-position:0 0,0 0,0 0,0 0,0 0,180% 0;opacity:.55}
+}
+@keyframes dailyXpTwinkle{0%,100%{transform:scale(.75) rotate(0deg);opacity:.65}50%{transform:scale(1.3) rotate(35deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .wrap > .bar #xp,.wrap > .bar #xp:before,.wrap > .bar #xp:after{animation:none}
+}
+
 </style><style>
 /* HABITS: keep all seven daily checkboxes in one compact horizontal row. */
 .habit-entry{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px!important}
