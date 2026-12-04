@@ -308,13 +308,19 @@
     const fallback='THE SYSTEM IS WATCHING. Complete a quest, build a streak, defeat a boss, or unlock an achievement. It will have something to say about it.';
     const latestText=latest?(latest.broadcast||systemVoice(latest.msg,latest.type)) : fallback;
     const feed=events.slice(1).map(e=>'<div class="system-feed-row"><span>'+esc2(e.broadcast||systemVoice(e.msg,e.type))+'</span><small>'+new Date(e.date).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</small></div>').join('');
+    /* Count both legacy Daily Page tasks and the newer structured Quest Board.
+       The Quest Board stores its records in db.rpg.quests, not db.daily[today()].todo. */
     const day=db.daily[today()]||{},todos=day.todo||[];
-    const doneTodos=todos.filter(t=>t.done).length,pendingTodos=todos.length-doneTodos;
+    const boardQuests=db.rpg.quests||[];
+    const doneDaily=todos.filter(t=>t.done).length,pendingDaily=todos.length-doneDaily;
+    const doneBoard=boardQuests.filter(q=>q.completed||q.completedAt||(q.donePeriods||[]).length).length;
+    const pendingBoard=Math.max(0,boardQuests.length-doneBoard);
+    const doneQuests=doneDaily+doneBoard,pendingQuests=pendingDaily+pendingBoard,totalQuests=todos.length+boardQuests.length;
     const doneHabits=(db.habits||[]).filter(h=>(h.done||[]).includes(today())).length;
     const pendingHabits=Math.max(0,(db.habits||[]).length-doneHabits);
     const xpToday=(db.rpg.xpEvents||[]).filter(e=>{const dt=new Date(e.date);return !Number.isNaN(dt.getTime())&&dateKey(dt)===today()}).reduce((n,e)=>n+(+e.amount||0),0);
-    const hasTargets=todos.length+(db.habits||[]).length>0;
-    const performance='<div class="system-ai-performance"><div class="system-ai-score good"><b>✦ ACCOMPLISHMENTS</b><strong>'+(doneTodos+doneHabits)+'</strong><span>'+doneTodos+'/'+todos.length+' quests · '+doneHabits+'/'+(db.habits||[]).length+' habits</span><small>XP EARNED TODAY: '+xpToday+'</small></div><div class="system-ai-score alert"><b>⚠ OUTSTANDING OBJECTIVES</b><strong>'+(pendingTodos+pendingHabits)+'</strong><span>'+pendingTodos+' quests · '+pendingHabits+' habits remaining</span><small>'+(hasTargets?(pendingTodos+pendingHabits?'THE SYSTEM IS TAKING NOTES':'ALL OBJECTIVES CLEARED'):'NO TARGETS SET')+'</small></div></div>';
+    const hasTargets=totalQuests+(db.habits||[]).length>0;
+    const performance='<div class="system-ai-performance"><div class="system-ai-score good"><b>✦ ACCOMPLISHMENTS</b><strong>'+(doneQuests+doneHabits)+'</strong><span>'+doneQuests+'/'+totalQuests+' quests · '+doneHabits+'/'+(db.habits||[]).length+' habits</span><small>XP EARNED TODAY: '+xpToday+'</small></div><div class="system-ai-score alert"><b>⚠ OUTSTANDING OBJECTIVES</b><strong>'+(pendingQuests+pendingHabits)+'</strong><span>'+pendingQuests+' quests · '+pendingHabits+' habits remaining</span><small>'+(hasTargets?(pendingQuests+pendingHabits?'THE SYSTEM IS TAKING NOTES':'ALL OBJECTIVES CLEARED'):'NO TARGETS SET')+'</small></div></div>';
     return '<section class="panel s12 system-announcer"><aside class="system-core-visual"><div class="system-core-glyph">◈</div><div class="system-core-label">SYSTEM AI</div><div class="system-core-state">● ONLINE</div></aside><div class="system-announcer-content"><div class="system-announcer-head"><span class="system-pulse"></span><b>INCOMING TRANSMISSION</b><small>PRIORITY // LIVE</small></div><p class="system-announcer-message">'+esc2(latestText)+'</p>'+performance+(latest?'<small class="rpgmuted">'+esc2(latest.msg)+' · '+new Date(latest.date).toLocaleString()+'</small>':'')+(feed?'<div class="system-feed">'+feed+'</div>':'')+'</div></section>';
   }
   function dashboardDailyPanel(){
