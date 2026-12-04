@@ -512,7 +512,12 @@
         if (document.visibilityState === "visible" &&
             document.body.dataset.page === "partnerInbox" &&
             state.user && !state.loading) refresh();
-      }, 15000);
+      }, 10000);
+      const refreshWhenVisible = () => {
+        if (document.visibilityState === "visible" && document.body.dataset.page === "partnerInbox" && state.user && !state.loading) refresh();
+      };
+      document.addEventListener("visibilitychange", refreshWhenVisible);
+      window.addEventListener("focus", refreshWhenVisible);
     }
     if (!initialized) {
       initialized = true;
