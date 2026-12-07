@@ -16,23 +16,40 @@
   let selectedYear = new Date().getFullYear();
   let selectedDate = todayKey();
 
-  /* Migrate the former ♥️ habit completions instead of discarding the history. */
-  if(!club.migratedHeartHabit && Array.isArray(db.habits)){
+  /* Non-destructive migration of the former private/heart habit history. */
+  const legacyHeartHabits = Array.isArray(db.habits) ? db.habits.filter(h => {
+    const name=String(h&&h.name||'').trim().replace(/\\uFE0F/g,'').toLowerCase();
+    return name==='♥' || name==='heart' || name==='sex' || name==='sex tracker' ||
+      name==='intimacy' || name==='intimacy tracker';
+  }) : [];
+  if(legacyHeartHabits.length){
     const remaining=[];
+    const migratedDates=new Set();
     db.habits.forEach(h=>{
-      const name=String(h&&h.name||'').trim().replace(/\uFE0F/g,'');
-      if(name==='♥'||name.toLowerCase()==='sex tracker'){
-        (h.done||[]).forEach(date=>{
-          if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
-          const old=club.entries[date]||{types:[],notes:''};
-          old.types=Array.from(new Set([...(old.types||[]),'sex']));
-          club.entries[date]=old;
-        });
-      }else remaining.push(h);
+      if(!legacyHeartHabits.includes(h)){remaining.push(h);return;}
+      const history=[h.done,h.completed,h.history,h.dates].flatMap(value=>Array.isArray(value)?value:[]);
+      const validDates=history.map(item=>{
+        if(typeof item==='string')return item;
+        if(item&&typeof item==='object')return item.date||item.day||'';
+        return '';
+      }).filter(date=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date));
+      if(!validDates.length){
+        /* Keep the legacy habit if we cannot safely extract its history. */
+        remaining.push(h);
+        return;
+      }
+      validDates.forEach(date=>{
+        const old=club.entries[date]||{types:[],notes:''};
+        old.types=Array.from(new Set([...(Array.isArray(old.types)?old.types:[]),'sex']));
+        club.entries[date]=old;
+        migratedDates.add(date);
+      });
     });
     db.habits=remaining;
-    club.migratedHeartHabit=true;
-    persist();
+    if(migratedDates.size){
+      club.migratedHeartHabit=true;
+      persist();
+    }
   }
 
   const typeColor = types => {
