@@ -22,13 +22,13 @@
     if(value && typeof value === 'object') value=value.date||value.day||value.completedAt||value.timestamp||'';
     if(typeof value !== 'string') return '';
     const raw=value.trim();
-    if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) return raw;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
     const parsed=new Date(raw);
     return !Number.isNaN(parsed.getTime()) ? keyFor(parsed) : '';
   };
   const legacyHeartHabits = Array.isArray(db.habits) ? db.habits.filter(h => {
     const name=String(h&&h.name||'').trim().toLowerCase();
-    return name.includes('♥') || name.includes('❤') || /\\bsex\\b/.test(name) ||
+    return name.includes('♥') || name.includes('❤') || /\bsex\b/.test(name) ||
       name==='heart' || name.includes('intimacy');
   }) : [];
   if(legacyHeartHabits.length){
