@@ -38,7 +38,7 @@ await page.waitForFunction(() => document.querySelector('#nav')?.getAttribute('a
 
 console.log('PAGE ERRORS:', errors);
 assert.equal(await page.locator('#nav').isVisible(), false, 'top navigation should be hidden');
-assert.match(await page.locator('#view').innerText(), /Dungeon/i, 'dashboard should include Dungeon tile');
+assert.match(await page.locator('#view').innerText(), /BOSS BATTLES/i, 'dashboard should include the Boss Battles tile');
 assert.match(await page.locator('#view').innerText(), /THE SYSTEM/i, 'dashboard should include the System announcer');
 assert.match(await page.locator('#view').innerText(), /ACTIVE QUESTS/i, 'dashboard should include the active quest panel');
 assert.match(await page.locator('#view').innerText(), /STATUS EFFECTS/i, 'dashboard should include the wellness tile');
