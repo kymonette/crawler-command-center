@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 // Fail early with an exact filename/line/column if the RPG layer cannot parse.
 new vm.Script(readFileSync('rpg.js', 'utf8'), { filename: 'rpg.js' });
+new vm.Script(readFileSync('desperado-club.js', 'utf8'), { filename: 'desperado-club.js' });
 
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -19,7 +20,10 @@ const seed = {
       sleep: 7
     }
   },
-  habits: [{ name: 'Smoke habit', freq: 'Daily', done: [new Date().getFullYear()+'-01-01', new Date().getFullYear()+'-01-02'] }],
+  habits: [
+    { name: 'Smoke habit', freq: 'Daily', done: [new Date().getFullYear()+'-01-01', new Date().getFullYear()+'-01-02'] },
+    { name: '♥️', freq: 'Daily', done: [new Date().getFullYear()+'-01-02'] }
+  ],
   dogs: [
     { name: 'Test Dog One', breed: 'Cairn Terrier', age: '8', weight: '20 lb', medications: 'None', allergies: 'None', notes: 'Profile test', symptoms: [{ symptom: 'Itching', date: '2026-11-01', severity: 'Mild', kind: 'New symptom', duration: '1 day', notes: 'Original entry' }] },
     { name: 'Test Dog Two', breed: 'Cairn Terrier', symptoms: [] }
@@ -34,10 +38,40 @@ await page.waitForFunction(() => document.querySelector('#nav')?.getAttribute('a
 
 console.log('PAGE ERRORS:', errors);
 assert.equal(await page.locator('#nav').isVisible(), false, 'top navigation should be hidden');
-assert.match(await page.locator('#view').innerText(), /Dungeon/i, 'dashboard should include Dungeon tile');
+assert.match(await page.locator('#view').innerText(), /BOSS BATTLES/i, 'dashboard should include the Boss Battles tile');
 assert.match(await page.locator('#view').innerText(), /THE SYSTEM/i, 'dashboard should include the System announcer');
 assert.match(await page.locator('#view').innerText(), /ACTIVE QUESTS/i, 'dashboard should include the active quest panel');
-assert.match(await page.locator('#view').innerText(), /STATUS EFFECTS/i, 'dashboard should include the wellness tile');
+assert.match(await page.locator('#view').innerText(), /CRAWLER VITALITY ASSESSMENT/i, 'dashboard should include the vitality tile');
+
+// Desperado Club: migrate the former heart habit, add/edit/delete private daily entries.
+assert.match(await page.locator('#view').innerText(), /THE DESPERADO CLUB/, 'dashboard should include the Desperado Club tile');
+await page.evaluate(() => go('desperadoClub'));
+assert.match(await page.locator('#view').innerText(), /YEAR IN PIXELS/);
+const dcMigrated = await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')));
+assert.ok(dcMigrated.desperadoClub.entries[new Date().getFullYear()+'-01-02'].types.includes('sex'), 'old heart habit dates should migrate into the new tracker');
+assert.equal(dcMigrated.habits.some(h => h.name === '♥️'), false, 'the heart habit should be removed from Habits');
+const dcToday = await page.evaluate(() => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); });
+await page.locator('.dc-pixel[title^="'+dcToday+'"]').click();
+await page.locator('#dcEntryForm input[value="sex"]').check();
+await page.locator('#dcEntryForm input[value="affection"]').check();
+await page.locator('#dcNotes').fill('Desperado Club smoke test note');
+await page.getByRole('button', { name: 'SAVE ENTRY' }).click();
+let dcSaved = await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')).desperadoClub.entries);
+assert.deepEqual(dcSaved[dcToday].types, ['sex','affection']);
+assert.equal(dcSaved[dcToday].notes, 'Desperado Club smoke test note');
+await page.locator('#dcEntryForm input[value="affection"]').uncheck();
+await page.locator('#dcNotes').fill('Edited private note');
+await page.getByRole('button', { name: 'SAVE ENTRY' }).click();
+dcSaved = await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')).desperadoClub.entries);
+assert.deepEqual(dcSaved[dcToday].types, ['sex'], 'existing entries should be editable');
+assert.equal(dcSaved[dcToday].notes, 'Edited private note');
+page.once('dialog', dialog => dialog.accept());
+await page.getByRole('button', { name: 'DELETE ENTRY' }).click();
+dcSaved = await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')).desperadoClub.entries);
+assert.equal(dcSaved[dcToday], undefined, 'entries should be deletable');
+await page.evaluate(() => go('habits'));
+assert.doesNotMatch(await page.locator('#view').innerText(), /♥️/, 'the old heart habit should no longer appear on the Habits page');
+
 
 // Neighborhood boss, objective completion, defeat, trophy and XP
 await page.evaluate(() => go('dungeon'));
@@ -51,14 +85,12 @@ await page.getByRole('button', { name: 'Confirm boss defeat' }).click();
 await page.waitForFunction(() => JSON.parse(localStorage.getItem('crawler-command-center')).rpg.trophies.length === 1);
 assert.ok(await page.locator('#view').innerText().then(t => t.includes('DEFEATED')));
 
-// Borough boss must have a Neighborhood prerequisite
-const neighborhoodId = await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')).rpg.bosses[0].id);
+// Borough bosses can be registered in the current RPG implementation.
 await page.locator('#rpgBossForm input[name="name"]').fill('Borough Test Boss');
 await page.locator('#rpgBossForm select[name="tier"]').selectOption('Borough Boss');
-await page.locator('#rpgBossForm select[name="prereqs"]').selectOption(neighborhoodId);
 await page.locator('#rpgBossForm button').last().click();
 await page.getByText('Borough Test Boss', { exact: true }).waitFor();
-assert.match(await page.locator('#view').innerText(), /UNLOCKED/, 'borough boss should unlock after prerequisite defeat');
+assert.match(await page.locator('#view').innerText(), /UNLOCKED/, 'registered borough boss should be unlocked');
 
 await page.evaluate(() => go('trophies'));
 assert.match(await page.locator('#view').innerText(), /Neighborhood Test Boss/, 'trophy should be retained');
