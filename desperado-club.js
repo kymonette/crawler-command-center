@@ -18,7 +18,7 @@
 
   /* Non-destructive migration of the former private/heart habit history. */
   const legacyHeartHabits = Array.isArray(db.habits) ? db.habits.filter(h => {
-    const name=String(h&&h.name||'').trim().replace(/\\uFE0F/g,'').toLowerCase();
+    const name=String(h&&h.name||'').trim().replace(/\uFE0F/g,'').toLowerCase();
     return name==='♥' || name==='heart' || name==='sex' || name==='sex tracker' ||
       name==='intimacy' || name==='intimacy tracker';
   }) : [];
@@ -32,7 +32,7 @@
         if(typeof item==='string')return item;
         if(item&&typeof item==='object')return item.date||item.day||'';
         return '';
-      }).filter(date=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date));
+      }).filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date));
       if(!validDates.length){
         /* Keep the legacy habit if we cannot safely extract its history. */
         remaining.push(h);
