@@ -145,7 +145,10 @@
   window.render=function(){
     if(page==='desperadoClub'){
       document.getElementById('view').className='';
-      document.getElementById('view').innerHTML=pageHtml();return;
+      document.getElementById('view').innerHTML=pageHtml();
+      const dashboardBack=document.getElementById('dccGlobalDashboardBack');
+      if(dashboardBack)dashboardBack.style.display='block';
+      return;
     }
     previousRender();
     if(page==='home'){
