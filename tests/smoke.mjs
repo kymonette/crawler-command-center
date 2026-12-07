@@ -41,7 +41,7 @@ assert.equal(await page.locator('#nav').isVisible(), false, 'top navigation shou
 assert.match(await page.locator('#view').innerText(), /BOSS BATTLES/i, 'dashboard should include the Boss Battles tile');
 assert.match(await page.locator('#view').innerText(), /THE SYSTEM/i, 'dashboard should include the System announcer');
 assert.match(await page.locator('#view').innerText(), /ACTIVE QUESTS/i, 'dashboard should include the active quest panel');
-assert.match(await page.locator('#view').innerText(), /STATUS EFFECTS/i, 'dashboard should include the wellness tile');
+assert.match(await page.locator('#view').innerText(), /CRAWLER VITALITY ASSESSMENT/i, 'dashboard should include the vitality tile');
 
 // Desperado Club: migrate the former heart habit, add/edit/delete private daily entries.
 assert.match(await page.locator('#view').innerText(), /THE DESPERADO CLUB/, 'dashboard should include the Desperado Club tile');
