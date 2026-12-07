@@ -16,37 +16,44 @@
   let selectedYear = new Date().getFullYear();
   let selectedDate = todayKey();
 
-  /* Non-destructive migration of the former private/heart habit history. */
+  /* Re-check the legacy heart habit on every load until its dates are safely copied.
+     This is idempotent: adding the same Sex date twice does not create duplicates. */
+  const normalizeLegacyDate = value => {
+    if(value && typeof value === 'object') value=value.date||value.day||value.completedAt||value.timestamp||'';
+    if(typeof value !== 'string') return '';
+    const raw=value.trim();
+    if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) return raw;
+    const parsed=new Date(raw);
+    return !Number.isNaN(parsed.getTime()) ? keyFor(parsed) : '';
+  };
   const legacyHeartHabits = Array.isArray(db.habits) ? db.habits.filter(h => {
-    const name=String(h&&h.name||'').trim().replace(/\uFE0F/g,'').toLowerCase();
-    return name==='♥' || name==='heart' || name==='sex' || name==='sex tracker' ||
-      name==='intimacy' || name==='intimacy tracker';
+    const name=String(h&&h.name||'').trim().toLowerCase();
+    return name.includes('♥') || name.includes('❤') || /\\bsex\\b/.test(name) ||
+      name==='heart' || name.includes('intimacy');
   }) : [];
   if(legacyHeartHabits.length){
     const remaining=[];
-    const migratedDates=new Set();
+    let migratedCount=0;
     db.habits.forEach(h=>{
       if(!legacyHeartHabits.includes(h)){remaining.push(h);return;}
-      const history=[h.done,h.completed,h.history,h.dates].flatMap(value=>Array.isArray(value)?value:[]);
-      const validDates=history.map(item=>{
-        if(typeof item==='string')return item;
-        if(item&&typeof item==='object')return item.date||item.day||'';
-        return '';
-      }).filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date));
-      if(!validDates.length){
-        /* Keep the legacy habit if we cannot safely extract its history. */
-        remaining.push(h);
-        return;
-      }
+      const rawHistory=[h.done,h.completed,h.history,h.dates,h.completions];
+      const history=rawHistory.flatMap(value=>{
+        if(Array.isArray(value)) return value;
+        if(value && typeof value==='object') return Object.keys(value).filter(k=>value[k]).concat(Object.values(value).filter(v=>typeof v==='string'));
+        return [];
+      });
+      const validDates=Array.from(new Set(history.map(normalizeLegacyDate).filter(Boolean)));
+      if(!validDates.length){remaining.push(h);return;}
       validDates.forEach(date=>{
         const old=club.entries[date]||{types:[],notes:''};
         old.types=Array.from(new Set([...(Array.isArray(old.types)?old.types:[]),'sex']));
         club.entries[date]=old;
-        migratedDates.add(date);
+        migratedCount++;
       });
+      /* Remove the old habit only after at least one date was transferred. */
     });
-    db.habits=remaining;
-    if(migratedDates.size){
+    if(migratedCount){
+      db.habits=remaining;
       club.migratedHeartHabit=true;
       persist();
     }
