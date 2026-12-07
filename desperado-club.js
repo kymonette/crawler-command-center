@@ -68,7 +68,7 @@
   };
 
   window.dcSelectDate=function(key){if(key>todayKey())return;selectedDate=key;selectedYear=localDate(key).getFullYear();window.render();};
-  window.dcChangeYear=function(delta){selectedYear+=delta;selectedDate=String(selectedYear)+'-01-01';if(selectedDate>todayKey())selectedDate=todayKey();window.render();};
+  window.dcChangeYear=function(delta){selectedYear+=delta;const currentYear=localDate(todayKey()).getFullYear();selectedDate=selectedYear>currentYear?String(selectedYear)+'-01-01':selectedYear<currentYear?String(selectedYear)+'-12-31':todayKey();window.render();};
   window.dcSaveEntry=function(event){
     event.preventDefault();
     const form=event.currentTarget;
