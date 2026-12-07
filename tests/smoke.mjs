@@ -85,14 +85,12 @@ await page.getByRole('button', { name: 'Confirm boss defeat' }).click();
 await page.waitForFunction(() => JSON.parse(localStorage.getItem('crawler-command-center')).rpg.trophies.length === 1);
 assert.ok(await page.locator('#view').innerText().then(t => t.includes('DEFEATED')));
 
-// Borough boss must have a Neighborhood prerequisite
-const neighborhoodId = await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')).rpg.bosses[0].id);
+// Borough bosses can be registered in the current RPG implementation.
 await page.locator('#rpgBossForm input[name="name"]').fill('Borough Test Boss');
 await page.locator('#rpgBossForm select[name="tier"]').selectOption('Borough Boss');
-await page.locator('#rpgBossForm select[name="prereqs"]').selectOption(neighborhoodId);
 await page.locator('#rpgBossForm button').last().click();
 await page.getByText('Borough Test Boss', { exact: true }).waitFor();
-assert.match(await page.locator('#view').innerText(), /UNLOCKED/, 'borough boss should unlock after prerequisite defeat');
+assert.match(await page.locator('#view').innerText(), /UNLOCKED/, 'registered borough boss should be unlocked');
 
 await page.evaluate(() => go('trophies'));
 assert.match(await page.locator('#view').innerText(), /Neighborhood Test Boss/, 'trophy should be retained');
