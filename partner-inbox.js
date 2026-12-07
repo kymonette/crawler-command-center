@@ -24,6 +24,7 @@
   const state = { client:null, user:null, messages:[], loading:false, sending:false, composeOpen:true, error:"", note:"", unread:0, channel:null };
   const lastReadKey = () => "partner-inbox-last-read-" + (state.user?.id || "guest");
   let initialized = false;
+  let loadRequestId = 0;
 
   function styles() {
     if (document.getElementById("partnerInboxStyles")) return;
@@ -238,6 +239,7 @@
   async function loadMessages(markRead = false) {
     const client = getClient();
     if (!client || !state.user) return;
+    const requestId = ++loadRequestId;
     state.loading = true;
     try {
       const { data, error } = await client.from("partner_messages")
@@ -245,9 +247,9 @@
         .eq("pair_id", PAIR_ID)
         .order("created_at", { ascending:true });
       if (error) throw error;
-      // Merge server history with messages already received over realtime.
-      // A history request can begin before an INSERT arrives and finish after
-      // it; replacing the array here would make that newer message disappear.
+      // Ignore an older overlapping fetch if a newer refresh has already
+      // completed. Merge instead of replacing so realtime INSERTs survive.
+      if (requestId !== loadRequestId) return;
       const byId = new Map(state.messages.map(message => [message.id, message]));
       for (const message of (data || [])) byId.set(message.id, message);
       state.messages = [...byId.values()].sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
@@ -259,13 +261,15 @@
         state.unread = 0;
       }
       state.error = "";
-      renderConversation();
     } catch (e) {
+      if (requestId !== loadRequestId) return;
       state.error = e?.message || "Could not load messages.";
-      renderConversation();
     } finally {
-      state.loading = false;
-      updateTileBadge();
+      if (requestId === loadRequestId) {
+        state.loading = false;
+        updateTileBadge();
+        renderConversation();
+      }
     }
   }
 
