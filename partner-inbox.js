@@ -245,7 +245,12 @@
         .eq("pair_id", PAIR_ID)
         .order("created_at", { ascending:true });
       if (error) throw error;
-      state.messages = data || [];
+      // Merge server history with messages already received over realtime.
+      // A history request can begin before an INSERT arrives and finish after
+      // it; replacing the array here would make that newer message disappear.
+      const byId = new Map(state.messages.map(message => [message.id, message]));
+      for (const message of (data || [])) byId.set(message.id, message);
+      state.messages = [...byId.values()].sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
       const lastRead = localStorage.getItem(lastReadKey()) || "1970-01-01T00:00:00.000Z";
       state.unread = state.messages.filter(m => m.sender_id !== state.user.id && new Date(m.created_at) > new Date(lastRead)).length;
       if (markRead) {
