@@ -183,8 +183,7 @@
         if(!grid){grid=document.createElement('div');grid.className='modulegrid';view.appendChild(grid);}
         const tile=document.createElement('button');
         tile.type='button';tile.className='module';tile.dataset.id='desperadoClub';tile.onclick=()=>window.go('desperadoClub');
-        tile.innerHTML='<i>♥</i><b>THE DESPERADO CLUB</b><small>OPEN MODULE</small>';
-        if(db.art&&db.art.desperadoClub){tile.classList.add('has-art');tile.style.setProperty('background-image','linear-gradient(rgba(8,8,20,.34),rgba(8,8,20,.72)),url("'+db.art.desperadoClub+'")','important');tile.style.backgroundSize='cover';tile.style.backgroundPosition='center';}
+        tile.innerHTML=tileIcon('desperadoClub','♥')+'<b>THE DESPERADO CLUB</b><small>OPEN MODULE</small>';
         grid.appendChild(tile);
       }
     }
