@@ -249,32 +249,43 @@ input,textarea,select{border-color:#00dff066;background:#050914}label{color:#00d
   .system-announcer .system-feed-row small{font-size:9px!important}
 }
 
-\n/* Daily trackers: all eight controls must fit in one horizontal row. */
+\n/* Force each daily tracker into exactly one row of eight compact icons. */
 .potions.single-row{
-  display:flex!important;
-  flex-direction:row!important;
-  flex-wrap:nowrap!important;
-  align-items:center;
-  width:100%;
-  min-width:0;
-  gap:5px;
-  margin:9px 0;
-  overflow:hidden;
+  display:grid!important;
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;
+  grid-template-rows:42px!important;
+  grid-auto-flow:row!important;
+  grid-auto-rows:42px!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  gap:5px!important;
+  margin:9px 0!important;
+  padding:0!important;
+  overflow:hidden!important;
 }
 .potions.single-row .potion{
   display:grid!important;
-  place-items:center;
-  flex:1 1 0!important;
-  width:0!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
   min-width:0!important;
   max-width:none!important;
   height:42px!important;
+  min-height:42px!important;
   padding:0!important;
   margin:0!important;
-  font-size:20px;
+  font-size:clamp(13px,3.5vw,20px)!important;
+  line-height:1!important;
 }
-.iced-coffee-icon{display:block;width:25px;height:34px;max-width:100%;overflow:visible}
-
+.potions.coffee-potion-row .iced-coffee-icon{
+  display:block!important;
+  width:22px!important;
+  height:31px!important;
+  max-width:100%!important;
+  overflow:visible!important;
+}
 </style><style>
 /* HABITS: keep all seven daily checkboxes in one compact horizontal row. */
 .habit-entry{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px!important}
