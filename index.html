@@ -249,40 +249,39 @@ input,textarea,select{border-color:#00dff066;background:#050914}label{color:#00d
   .system-announcer .system-feed-row small{font-size:9px!important}
 }
 
-\n/* Force each daily tracker into exactly one row of eight compact icons. */
+\n/* Compact daily trackers: eight small icons, always one horizontal line. */
 .potions.single-row{
-  display:grid!important;
-  grid-template-columns:repeat(8,minmax(0,1fr))!important;
-  grid-template-rows:42px!important;
-  grid-auto-flow:row!important;
-  grid-auto-rows:42px!important;
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
   align-items:center!important;
-  justify-items:stretch!important;
+  justify-content:space-between!important;
   width:100%!important;
   min-width:0!important;
-  gap:5px!important;
+  gap:4px!important;
   margin:9px 0!important;
   padding:0!important;
   overflow:hidden!important;
 }
 .potions.single-row .potion{
+  box-sizing:border-box!important;
   display:grid!important;
   place-items:center!important;
-  box-sizing:border-box!important;
-  width:100%!important;
+  flex:1 1 0!important;
+  width:auto!important;
   min-width:0!important;
   max-width:none!important;
-  height:42px!important;
-  min-height:42px!important;
+  height:38px!important;
+  min-height:38px!important;
   padding:0!important;
   margin:0!important;
-  font-size:clamp(13px,3.5vw,20px)!important;
+  font-size:clamp(12px,3.2vw,18px)!important;
   line-height:1!important;
 }
 .potions.coffee-potion-row .iced-coffee-icon{
   display:block!important;
-  width:22px!important;
-  height:31px!important;
+  width:20px!important;
+  height:29px!important;
   max-width:100%!important;
   overflow:visible!important;
 }
