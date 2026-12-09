@@ -249,33 +249,32 @@ input,textarea,select{border-color:#00dff066;background:#050914}label{color:#00d
   .system-announcer .system-feed-row small{font-size:9px!important}
 }
 
-\n/* Daily tracker controls: force every potion into one compact, visible row. */
+\n/* Daily trackers: all eight controls must fit in one horizontal row. */
 .potions.single-row{
-  display:grid!important;
-  grid-auto-flow:column!important;
-  grid-auto-columns:minmax(0,1fr)!important;
-  grid-template-rows:42px!important;
-  grid-template-columns:none!important;
+  display:flex!important;
+  flex-direction:row!important;
   flex-wrap:nowrap!important;
+  align-items:center;
   width:100%;
   min-width:0;
   gap:5px;
   margin:9px 0;
-  overflow:visible;
+  overflow:hidden;
 }
 .potions.single-row .potion{
   display:grid!important;
   place-items:center;
-  width:100%!important;
+  flex:1 1 0!important;
+  width:0!important;
   min-width:0!important;
   max-width:none!important;
   height:42px!important;
   padding:0!important;
   margin:0!important;
-  flex:none!important;
   font-size:20px;
 }
-.iced-coffee-icon{display:block;width:25px;height:34px;overflow:visible}
+.iced-coffee-icon{display:block;width:25px;height:34px;max-width:100%;overflow:visible}
+
 </style><style>
 /* HABITS: keep all seven daily checkboxes in one compact horizontal row. */
 .habit-entry{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px!important}
