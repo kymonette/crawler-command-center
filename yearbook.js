@@ -30,7 +30,7 @@
   function rollover(){
     const now=currentYear(),meta=db.yearlyMeta||(db.yearlyMeta={});
     db.yearlyReports??={};
-    if(!meta.activeYear){const previous=summary(now-1);const hasPrior=Object.entries(previous).some(([k,v])=>k!=='year'&&k!=='createdAt'&&typeof v==='number'&&v!==0);if(now>2026&&hasPrior)archive(now-1);meta.activeYear=now;save();}
+    if(!meta.activeYear){const previous=summary(now-1);const hasPrior=Object.entries(previous).some(([k,v])=>k!=='year'&&k!=='createdAt'&&typeof v==='number'&&v!==0);if(new Date().getMonth()===0&&hasPrior)archive(now-1);meta.activeYear=now;save();}
     if(now>+meta.activeYear){
       for(let y=+meta.activeYear;y<now;y++)archive(y);
       meta.activeYear=now;meta.lastRollover=now+'-01-01';save();
