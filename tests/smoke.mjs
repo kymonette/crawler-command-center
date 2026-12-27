@@ -93,7 +93,7 @@ await page.locator('#rpgBossForm button').last().click();
 await page.getByText('Borough Test Boss', { exact: true }).waitFor();
 assert.match(await page.locator('#view').innerText(), /UNLOCKED/, 'registered borough boss should be unlocked');
 
-await page.evaluate(() => go('trophies'));
+await page.evaluate(() => go('achievements'));
 assert.match(await page.locator('#view').innerText(), /Neighborhood Test Boss/, 'trophy should be retained');
 await page.evaluate(() => go('achievements'));
 assert.match(await page.locator('#view').innerText(), /Boss Problems/, 'first boss achievement should unlock');
