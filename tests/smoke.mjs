@@ -3,6 +3,7 @@ import vm from 'node:vm';
 // Fail early with an exact filename/line/column if the RPG layer cannot parse.
 new vm.Script(readFileSync('rpg.js', 'utf8'), { filename: 'rpg.js' });
 new vm.Script(readFileSync('desperado-club.js', 'utf8'), { filename: 'desperado-club.js' });
+new vm.Script(readFileSync('yearbook.js', 'utf8'), { filename: 'yearbook.js' });
 
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -92,7 +93,7 @@ await page.locator('#rpgBossForm button').last().click();
 await page.getByText('Borough Test Boss', { exact: true }).waitFor();
 assert.match(await page.locator('#view').innerText(), /UNLOCKED/, 'registered borough boss should be unlocked');
 
-await page.evaluate(() => go('trophies'));
+await page.evaluate(() => go('achievements'));
 assert.match(await page.locator('#view').innerText(), /Neighborhood Test Boss/, 'trophy should be retained');
 await page.evaluate(() => go('achievements'));
 assert.match(await page.locator('#view').innerText(), /Boss Problems/, 'first boss achievement should unlock');
@@ -206,6 +207,27 @@ await page.evaluate(() => go('habits'));
 page.once('dialog', dialog => dialog.accept());
 await page.getByRole('button', { name: 'Delete Smoke habit' }).click();
 assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')).habits.length), 0, 'habits should be deletable');
+await page.evaluate(() => {
+  db.desperadoClub.entries[today()] = { types: ['sex', 'affection', 'connection'], notes: 'PRIVATE TEST NOTE MUST NOT APPEAR' };
+  save();
+});
+await page.evaluate(() => go('yearbook'));
+assert.match(await page.locator('#view').innerText(), /CRAWLER YEARBOOK/, 'annual review should be reachable');
+assert.match(await page.locator('#view').innerText(), /THE DESPERADO CLUB/, 'annual review should retain a private club section');
+assert.match(await page.locator('#view').innerText(), /SEXUAL HEALTH DAYS LOGGED/i, 'annual review should include Desperado Club sexual health totals');
+assert.match(await page.locator('#view').innerText(), /AFFECTION DAYS/i, 'annual review should include affection totals');
+assert.match(await page.locator('#view').innerText(), /MEANINGFUL CONNECTION DAYS/i, 'annual review should include connection totals');
+assert.doesNotMatch(await page.locator('#view').innerText(), /PRIVATE TEST NOTE MUST NOT APPEAR/, 'private Desperado Club notes must not appear in annual summary');
+await page.evaluate(() => window.dccArchiveYear(new Date().getFullYear()));
+const annual = await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')));
+assert.ok(annual.yearlyReports?.[String(new Date().getFullYear())]?.archived, 'year-end snapshot should be saved');
+assert.equal(annual.yearlyReports?.[String(new Date().getFullYear())]?.desperadoSexDays, 1, 'annual snapshot should include sexual health day totals');
+assert.equal(annual.yearlyReports?.[String(new Date().getFullYear())]?.desperadoAffectionDays, 1, 'annual snapshot should include affection totals');
+assert.equal(annual.yearlyReports?.[String(new Date().getFullYear())]?.desperadoConnectionDays, 1, 'annual snapshot should include meaningful connection totals');
+assert.ok(annual.desperadoClub?.entries, 'annual review must preserve the existing private club archive');
+assert.ok(annual.daily, 'annual review must preserve daily history');
+await page.evaluate(() => go('home'));
+assert.match(await page.locator('#view').innerText(), /CRAWLER YEARBOOK/, 'dashboard should expose the annual review tile');
 await page.evaluate(() => go('settings'));
 assert.match(await page.locator('#view').innerText(), /BACKUP & RESTORE/, 'settings should remain accessible');
 assert.deepEqual(errors, [], 'browser should have no uncaught page errors');
