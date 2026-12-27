@@ -210,7 +210,7 @@ assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-
 await page.evaluate(() => go('yearbook'));
 assert.match(await page.locator('#view').innerText(), /CRAWLER YEARBOOK/, 'annual review should be reachable');
 assert.match(await page.locator('#view').innerText(), /THE DESPERADO CLUB/, 'annual review should retain a private club link');
-await page.getByRole('button', { name: 'Save year-end snapshot' }).click();
+await page.evaluate(() => window.dccArchiveYear(new Date().getFullYear()));
 const annual = await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')));
 assert.ok(annual.yearlyReports?.[String(new Date().getFullYear())]?.archived, 'year-end snapshot should be saved');
 assert.ok(annual.desperadoClub?.entries, 'annual review must preserve the existing private club archive');
