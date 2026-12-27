@@ -3,6 +3,7 @@ import vm from 'node:vm';
 // Fail early with an exact filename/line/column if the RPG layer cannot parse.
 new vm.Script(readFileSync('rpg.js', 'utf8'), { filename: 'rpg.js' });
 new vm.Script(readFileSync('desperado-club.js', 'utf8'), { filename: 'desperado-club.js' });
+new vm.Script(readFileSync('yearbook.js', 'utf8'), { filename: 'yearbook.js' });
 
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -206,6 +207,16 @@ await page.evaluate(() => go('habits'));
 page.once('dialog', dialog => dialog.accept());
 await page.getByRole('button', { name: 'Delete Smoke habit' }).click();
 assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')).habits.length), 0, 'habits should be deletable');
+await page.evaluate(() => go('yearbook'));
+assert.match(await page.locator('#view').innerText(), /CRAWLER YEARBOOK/, 'annual review should be reachable');
+assert.match(await page.locator('#view').innerText(), /THE DESPERADO CLUB/, 'annual review should retain a private club link');
+await page.getByRole('button', { name: 'Save year-end snapshot' }).click();
+const annual = await page.evaluate(() => JSON.parse(localStorage.getItem('crawler-command-center')));
+assert.ok(annual.yearlyReports?.[String(new Date().getFullYear())]?.archived, 'year-end snapshot should be saved');
+assert.ok(annual.desperadoClub?.entries, 'annual review must preserve the existing private club archive');
+assert.ok(annual.daily, 'annual review must preserve daily history');
+await page.evaluate(() => go('home'));
+assert.match(await page.locator('#view').innerText(), /CRAWLER YEARBOOK/, 'dashboard should expose the annual review tile');
 await page.evaluate(() => go('settings'));
 assert.match(await page.locator('#view').innerText(), /BACKUP & RESTORE/, 'settings should remain accessible');
 assert.deepEqual(errors, [], 'browser should have no uncaught page errors');
