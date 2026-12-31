@@ -423,6 +423,7 @@
         state.messages.sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
       }
       state.error = "";
+      state.note = "Message sent and saved.";
 
       clearDraft();
       document.getElementById("partnerInboxBody").value = "";
