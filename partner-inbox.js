@@ -389,6 +389,8 @@
       return;
     }
     state.sending = true;
+    state.note = "Sending your message…";
+    if (notice) { notice.style.display="block"; notice.className="partner-status"; notice.textContent=state.note; }
     const sendButton = event.submitter;
     if (sendButton) { sendButton.disabled = true; sendButton.textContent = "Sending…"; }
     try {
