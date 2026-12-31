@@ -50,17 +50,18 @@
       .partner-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
       .partner-status{padding:10px 12px;border-radius:9px;background:#14253a;color:#b8d7ee;font-size:13px}
       .partner-status.error{background:#3a1823;color:#ffd2dc}
-      .partner-thread{display:grid;gap:10px}
-      .partner-message{max-width:88%;border-color:#3d526a}
-      .partner-message.outgoing{justify-self:end;background:#172b3b;border-color:var(--partner-accent,#35e7ff)}
-      .partner-message.incoming{justify-self:start}
-      .partner-message-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:7px;color:#9fb4c8;font-size:11px}
-      .partner-message-type{color:var(--partner-accent,#7eeeff);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-      .partner-message-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+      .partner-thread{display:grid;gap:0}
+      .partner-message{padding:0;border:0;border-bottom:1px solid #34485e;border-radius:0;background:transparent;color:#f4f6fb}
+      .partner-message:last-child{border-bottom:0}
+      .partner-message.outgoing,.partner-message.incoming{justify-self:stretch;max-width:none;background:transparent;border-color:#34485e}
+      .partner-message-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:12px 2px;color:#9fb4c8;font-size:11px}
+      .partner-message-type{color:var(--partner-accent,#7eeeff);font-weight:800;letter-spacing:.04em}
+      .partner-message-body{padding:0 2px 13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:13px}
       .partner-message summary{cursor:pointer;list-style:none}
       .partner-message summary::-webkit-details-marker{display:none}
-      .partner-message[open] summary{margin-bottom:10px}
-      .partner-message-preview{display:block;margin-top:6px;color:#bdc9d9;font-size:12px;line-height:1.4}
+      .partner-message summary:after{content:'＋';float:right;margin-left:8px;color:var(--partner-accent,#7eeeff);font-size:14px}
+      .partner-message[open] summary:after{content:'−'}
+      .partner-message[open] summary{margin-bottom:0}
       .partner-empty{padding:22px;text-align:center;border:1px dashed #52647b;border-radius:12px;color:#aebdce}
       .partner-small{font-size:11px;color:#91a3b8}
       .partner-page .btn{cursor:pointer}
@@ -130,8 +131,7 @@
     const messages = [...state.messages].reverse().map(m => {
       const outgoing = m.sender_id === state.user.id;
       const type = TYPES.find(x => x[0] === m.message_type)?.[1] || "Message";
-      const preview = String(m.body || "").replace(/\s+/g, " ").trim();
-      return `<details class="partner-message ${outgoing ? "outgoing" : "incoming"}"><summary><div class="partner-message-head"><span class="partner-message-type">${esc(type)}</span><span>${outgoing ? "You" : "Your partner"} · ${esc(fmt(m.created_at))}</span></div><span class="partner-message-preview">${esc(preview.length > 105 ? preview.slice(0,105) + "…" : preview)}</span></summary><div class="partner-message-body">${esc(String(m.body || "").replace(/\\\\n/g, "\\n"))}</div></details>`;
+      return `<details class="partner-message ${outgoing ? "outgoing" : "incoming"}"><summary><div class="partner-message-head"><span class="partner-message-type">${esc(type)}</span><span>${outgoing ? "You" : "Your partner"} · ${esc(fmt(m.created_at))}</span></div></summary><div class="partner-message-body">${esc(String(m.body || "").replace(/\\\\n/g, "\\n"))}</div></details>`;
     }).join("");    const composeSection = state.composeOpen ? `
         <section class="partner-compose">
           <h3>A little check-in 💛</h3>
