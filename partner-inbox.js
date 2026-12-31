@@ -169,7 +169,7 @@
             <label for="partnerInboxAppreciation">One thing I appreciate about you today (optional)</label>
             <input id="partnerInboxAppreciation" maxlength="240" placeholder="Something you did, a little thing, or just you…" value="${esc(state.draft.appreciation || "")}">
             <label for="partnerInboxBody">Anything else on my heart? (optional)</label>
-            <textarea id="partnerInboxBody" maxlength="3000" placeholder="Tell me more, send a love note, or just say what's on your mind…"></textarea>
+            <textarea id="partnerInboxBody" maxlength="3000" placeholder="Tell me more, send a love note, or just say what's on your mind…">${esc(state.draft.body || "")}</textarea>
             <input type="hidden" id="partnerInboxType" value="check_in">
             <div class="partner-actions"><button class="btn gold" id="partnerInboxSendButton" type="button" ${state.sending ? "disabled" : ""}>Send my check-in 💌</button></div>
           </form>
