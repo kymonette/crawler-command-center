@@ -21,8 +21,12 @@
       month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit"
     });
   };
-  const state = { client:null, user:null, messages:[], loading:false, sending:false, composeOpen:true, error:"", note:"", unread:0, channel:null };
+  const state = { client:null, user:null, messages:[], loading:false, sending:false, composeOpen:true, error:"", note:"", unread:0, channel:null, draft:{feeling:"",need:"",otherNeed:"",appreciation:"",body:""} };
   const lastReadKey = () => "partner-inbox-last-read-" + (state.user?.id || "guest");
+  const draftKey = () => "partner-inbox-draft-" + (state.user?.id || "guest");
+  function loadDraft(){try{state.draft={...state.draft,...JSON.parse(localStorage.getItem(draftKey())||"{}")};}catch(_){}}
+  function saveDraft(){try{localStorage.setItem(draftKey(),JSON.stringify(state.draft));}catch(_){}}
+  function clearDraft(){state.draft={feeling:"",need:"",otherNeed:"",appreciation:"",body:""};try{localStorage.removeItem(draftKey());}catch(_){}}
   let initialized = false;
   let loadRequestId = 0;
 
@@ -52,6 +56,10 @@
       .partner-message-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:7px;color:#9fb4c8;font-size:11px}
       .partner-message-type{color:var(--partner-accent,#7eeeff);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
       .partner-message-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+      .partner-message summary{cursor:pointer;list-style:none}
+      .partner-message summary::-webkit-details-marker{display:none}
+      .partner-message[open] summary{margin-bottom:10px}
+      .partner-message-preview{display:block;margin-top:6px;color:#bdc9d9;font-size:12px;line-height:1.4}
       .partner-empty{padding:22px;text-align:center;border:1px dashed #52647b;border-radius:12px;color:#aebdce}
       .partner-small{font-size:11px;color:#91a3b8}
       .partner-page .btn{cursor:pointer}
@@ -118,15 +126,12 @@
           <div id="partnerInboxNotice" class="partner-status" style="display:none;margin-top:12px"></div>
         </section>
       </div>`;
-    const messages = state.messages.map(m => {
+    const messages = [...state.messages].reverse().map(m => {
       const outgoing = m.sender_id === state.user.id;
       const type = TYPES.find(x => x[0] === m.message_type)?.[1] || "Message";
-      return `<article class="partner-message ${outgoing ? "outgoing" : "incoming"}">
-        <div class="partner-message-head"><span class="partner-message-type">${esc(type)}</span><span>${outgoing ? "You" : "Your partner"} · ${esc(fmt(m.created_at))}</span></div>
-        <div class="partner-message-body">${esc(String(m.body || "").replace(/\\\\n/g, "\\n"))}</div>
-      </article>`;
-    }).join("");
-    const composeSection = state.composeOpen ? `
+      const preview = String(m.body || "").replace(/\\s+/g, " ").trim();
+      return `<details class="partner-message ${outgoing ? "outgoing" : "incoming"}"><summary><div class="partner-message-head"><span class="partner-message-type">${esc(type)}</span><span>${outgoing ? "You" : "Your partner"} · ${esc(fmt(m.created_at))}</span></div><span class="partner-message-preview">${esc(preview.length > 105 ? preview.slice(0,105) + "…" : preview)}</span></summary><div class="partner-message-body">${esc(String(m.body || "").replace(/\\\\n/g, "\\n"))}</div></details>`;
+    }).join("");    const composeSection = state.composeOpen ? `
         <section class="partner-compose">
           <h3>A little check-in 💛</h3>
           <p class="partner-small">A small way to let each other in. Honest answers are welcome; there's no wrong answer.</p>
@@ -159,10 +164,10 @@
             </select>
             <div id="partnerInboxOtherNeedWrap" style="display:none">
               <label for="partnerInboxOtherNeed">Tell me what you need</label>
-              <textarea id="partnerInboxOtherNeed" maxlength="1000" placeholder="Write what you need from me…"></textarea>
+              <textarea id="partnerInboxOtherNeed" maxlength="1000" placeholder="Write what you need from me…">${esc(state.draft.otherNeed || "")}</textarea>
             </div>
             <label for="partnerInboxAppreciation">One thing I appreciate about you today (optional)</label>
-            <input id="partnerInboxAppreciation" maxlength="240" placeholder="Something you did, a little thing, or just you…">
+            <input id="partnerInboxAppreciation" maxlength="240" placeholder="Something you did, a little thing, or just you…" value="${esc(state.draft.appreciation || "")}">
             <label for="partnerInboxBody">Anything else on my heart? (optional)</label>
             <textarea id="partnerInboxBody" maxlength="3000" placeholder="Tell me more, send a love note, or just say what's on your mind…"></textarea>
             <input type="hidden" id="partnerInboxType" value="check_in">
@@ -294,6 +299,7 @@
         return;
       }
       state.user = user;
+      loadDraft();
       await loadMessages(markRead);
     } catch (e) {
       state.error = e?.message || "Could not restore your inbox session. Please refresh and try again.";
@@ -362,6 +368,7 @@
     const showError = message => {
       state.error = message;
       state.note = "";
+      saveDraft();
       if (notice) { notice.style.display="block"; notice.className="partner-status error"; notice.textContent=message; }
     };
     if (state.sending) return;
@@ -414,6 +421,7 @@
       }
       state.error = "";
 
+      clearDraft();
       document.getElementById("partnerInboxBody").value = "";
       document.getElementById("partnerInboxFeeling").value = "";
       document.getElementById("partnerInboxNeed").value = "";
@@ -470,6 +478,7 @@
   try { partnerInbox = window.partnerInboxPage; } catch (_) {}
 
   function install() {
+    if(!window.__partnerInboxDraftBound){const capture=e=>{const map={partnerInboxFeeling:"feeling",partnerInboxNeed:"need",partnerInboxOtherNeed:"otherNeed",partnerInboxAppreciation:"appreciation",partnerInboxBody:"body"};const k=map[e.target?.id];if(k){state.draft[k]=e.target.value;saveDraft();}};document.addEventListener("input",capture);document.addEventListener("change",capture);window.__partnerInboxDraftBound=true;}
     styles();
     // Delegate the send click so it works reliably after planner page re-renders.
     if (!window.__partnerInboxSendClickBound) {
