@@ -27,6 +27,7 @@
   function loadDraft(){try{state.draft={...state.draft,...JSON.parse(localStorage.getItem(draftKey())||"{}")};}catch(_){}}
   function saveDraft(){try{localStorage.setItem(draftKey(),JSON.stringify(state.draft));}catch(_){}}
   function clearDraft(){state.draft={feeling:"",need:"",otherNeed:"",appreciation:"",body:""};try{localStorage.removeItem(draftKey());}catch(_){}}
+  function draftSelected(k,v){return state.draft[k]===v?"selected":"";}
   let initialized = false;
   let loadRequestId = 0;
 
@@ -129,7 +130,7 @@
     const messages = [...state.messages].reverse().map(m => {
       const outgoing = m.sender_id === state.user.id;
       const type = TYPES.find(x => x[0] === m.message_type)?.[1] || "Message";
-      const preview = String(m.body || "").replace(/\\s+/g, " ").trim();
+      const preview = String(m.body || "").replace(/\s+/g, " ").trim();
       return `<details class="partner-message ${outgoing ? "outgoing" : "incoming"}"><summary><div class="partner-message-head"><span class="partner-message-type">${esc(type)}</span><span>${outgoing ? "You" : "Your partner"} · ${esc(fmt(m.created_at))}</span></div><span class="partner-message-preview">${esc(preview.length > 105 ? preview.slice(0,105) + "…" : preview)}</span></summary><div class="partner-message-body">${esc(String(m.body || "").replace(/\\\\n/g, "\\n"))}</div></details>`;
     }).join("");    const composeSection = state.composeOpen ? `
         <section class="partner-compose">
@@ -138,31 +139,31 @@
           <form onsubmit="window.partnerInboxSend(event)">
             <label for="partnerInboxFeeling">How are you feeling today?</label>
             <select id="partnerInboxFeeling" required>
-              <option value="">Choose what fits best…</option>
-              <option>Pretty good — feeling connected</option>
-              <option>Okay, just taking the day as it comes</option>
-              <option>Stressed or overwhelmed</option>
-              <option>Sad or a little low</option>
-              <option>Anxious or unsettled</option>
-              <option>Tired and needing some quiet</option>
-              <option>Disconnected and could use closeness</option>
-              <option>Not sure yet</option>
+              <option value="" ${draftSelected("feeling","")}>Choose what fits best…</option>
+              <option ${draftSelected("feeling","Pretty good — feeling connected")}>Pretty good — feeling connected</option>
+              <option ${draftSelected("feeling","Okay, just taking the day as it comes")}> Okay, just taking the day as it comes</option>
+              <option ${draftSelected("feeling","Stressed or overwhelmed")}> Stressed or overwhelmed</option>
+              <option ${draftSelected("feeling","Sad or a little low")}> Sad or a little low</option>
+              <option ${draftSelected("feeling","Anxious or unsettled")}> Anxious or unsettled</option>
+              <option ${draftSelected("feeling","Tired and needing some quiet")}> Tired and needing some quiet</option>
+              <option ${draftSelected("feeling","Disconnected and could use closeness")}> Disconnected and could use closeness</option>
+              <option ${draftSelected("feeling","Not sure yet")}> Not sure yet</option>
             </select>
             <label for="partnerInboxNeed">What do you need from me today?</label>
             <select id="partnerInboxNeed" required onchange="window.partnerInboxToggleOtherNeed()">
-              <option value="">Choose what would help…</option>
-              <option>A little reassurance</option>
-              <option>Affection or a reminder that we're okay</option>
-              <option>Someone to listen — no fixing</option>
-              <option>Practical help or a hand with something</option>
-              <option>Quality time and attention</option>
-              <option>Patience and a little extra understanding</option>
-              <option>Space, but still knowing we're connected</option>
-              <option>Help figuring out what I need</option>
-              <option>Nothing specific — just wanted to check in</option>
-              <option value="Other">Other</option>
+              <option value="" ${draftSelected("need","")}>Choose what would help…</option>
+              <option ${draftSelected("need","A little reassurance")}> A little reassurance</option>
+              <option ${draftSelected("need","Affection or a reminder that we're okay")}> Affection or a reminder that we're okay</option>
+              <option ${draftSelected("need","Someone to listen — no fixing")}> Someone to listen — no fixing</option>
+              <option ${draftSelected("need","Practical help or a hand with something")}> Practical help or a hand with something</option>
+              <option ${draftSelected("need","Quality time and attention")}> Quality time and attention</option>
+              <option ${draftSelected("need","Patience and a little extra understanding")}> Patience and a little extra understanding</option>
+              <option ${draftSelected("need","Space, but still knowing we're connected")}> Space, but still knowing we're connected</option>
+              <option ${draftSelected("need","Help figuring out what I need")}> Help figuring out what I need</option>
+              <option ${draftSelected("need","Nothing specific — just wanted to check in")}> Nothing specific — just wanted to check in</option>
+              <option value="Other" ${draftSelected("need","Other")}>Other</option>
             </select>
-            <div id="partnerInboxOtherNeedWrap" style="display:none">
+            <div id="partnerInboxOtherNeedWrap" style="display:${state.draft.need === "Other" ? "block" : "none"}">
               <label for="partnerInboxOtherNeed">Tell me what you need</label>
               <textarea id="partnerInboxOtherNeed" maxlength="1000" placeholder="Write what you need from me…">${esc(state.draft.otherNeed || "")}</textarea>
             </div>
@@ -176,7 +177,7 @@
         </section>` : `
         <section class="partner-compose">
           <h3>Message sent 💌</h3>
-          <p class="partner-small">Your message is saved and visible in Shared Conversation below.</p>
+          <p class="partner-small">Your message is saved and visible in your inbox below.</p>
           <div class="partner-actions"><button class="btn gold" type="button" onclick="window.partnerInboxCompose()">Send another message</button></div>
         </section>`;
     return `
