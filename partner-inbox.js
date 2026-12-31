@@ -24,7 +24,7 @@
   const state = { client:null, user:null, messages:[], loading:false, sending:false, composeOpen:true, error:"", note:"", unread:0, channel:null, draft:{feeling:"",need:"",otherNeed:"",appreciation:"",body:""} };
   const lastReadKey = () => "partner-inbox-last-read-" + (state.user?.id || "guest");
   const draftKey = () => "partner-inbox-draft-" + (state.user?.id || "guest");
-  function loadDraft(){try{state.draft={...state.draft,...JSON.parse(localStorage.getItem(draftKey())||"{}")};}catch(_){}}
+  function loadDraft(){state.draft={feeling:"",need:"",otherNeed:"",appreciation:"",body:""};try{state.draft={...state.draft,...JSON.parse(localStorage.getItem(draftKey())||"{}")};}catch(_){}}
   function saveDraft(){try{localStorage.setItem(draftKey(),JSON.stringify(state.draft));}catch(_){}}
   function clearDraft(){state.draft={feeling:"",need:"",otherNeed:"",appreciation:"",body:""};try{localStorage.removeItem(draftKey());}catch(_){}}
   function draftSelected(k,v){return state.draft[k]===v?"selected":"";}
@@ -141,26 +141,26 @@
             <select id="partnerInboxFeeling" required>
               <option value="" ${draftSelected("feeling","")}>Choose what fits best…</option>
               <option ${draftSelected("feeling","Pretty good — feeling connected")}>Pretty good — feeling connected</option>
-              <option ${draftSelected("feeling","Okay, just taking the day as it comes")}> Okay, just taking the day as it comes</option>
-              <option ${draftSelected("feeling","Stressed or overwhelmed")}> Stressed or overwhelmed</option>
-              <option ${draftSelected("feeling","Sad or a little low")}> Sad or a little low</option>
-              <option ${draftSelected("feeling","Anxious or unsettled")}> Anxious or unsettled</option>
-              <option ${draftSelected("feeling","Tired and needing some quiet")}> Tired and needing some quiet</option>
-              <option ${draftSelected("feeling","Disconnected and could use closeness")}> Disconnected and could use closeness</option>
-              <option ${draftSelected("feeling","Not sure yet")}> Not sure yet</option>
+              <option ${draftSelected("feeling","Okay, just taking the day as it comes")}>Okay, just taking the day as it comes</option>
+              <option ${draftSelected("feeling","Stressed or overwhelmed")}>Stressed or overwhelmed</option>
+              <option ${draftSelected("feeling","Sad or a little low")}>Sad or a little low</option>
+              <option ${draftSelected("feeling","Anxious or unsettled")}>Anxious or unsettled</option>
+              <option ${draftSelected("feeling","Tired and needing some quiet")}>Tired and needing some quiet</option>
+              <option ${draftSelected("feeling","Disconnected and could use closeness")}>Disconnected and could use closeness</option>
+              <option ${draftSelected("feeling","Not sure yet")}>Not sure yet</option>
             </select>
             <label for="partnerInboxNeed">What do you need from me today?</label>
             <select id="partnerInboxNeed" required onchange="window.partnerInboxToggleOtherNeed()">
               <option value="" ${draftSelected("need","")}>Choose what would help…</option>
-              <option ${draftSelected("need","A little reassurance")}> A little reassurance</option>
-              <option ${draftSelected("need","Affection or a reminder that we're okay")}> Affection or a reminder that we're okay</option>
-              <option ${draftSelected("need","Someone to listen — no fixing")}> Someone to listen — no fixing</option>
-              <option ${draftSelected("need","Practical help or a hand with something")}> Practical help or a hand with something</option>
-              <option ${draftSelected("need","Quality time and attention")}> Quality time and attention</option>
-              <option ${draftSelected("need","Patience and a little extra understanding")}> Patience and a little extra understanding</option>
-              <option ${draftSelected("need","Space, but still knowing we're connected")}> Space, but still knowing we're connected</option>
-              <option ${draftSelected("need","Help figuring out what I need")}> Help figuring out what I need</option>
-              <option ${draftSelected("need","Nothing specific — just wanted to check in")}> Nothing specific — just wanted to check in</option>
+              <option ${draftSelected("need","A little reassurance")}>A little reassurance</option>
+              <option ${draftSelected("need","Affection or a reminder that we're okay")}>Affection or a reminder that we're okay</option>
+              <option ${draftSelected("need","Someone to listen — no fixing")}>Someone to listen — no fixing</option>
+              <option ${draftSelected("need","Practical help or a hand with something")}>Practical help or a hand with something</option>
+              <option ${draftSelected("need","Quality time and attention")}>Quality time and attention</option>
+              <option ${draftSelected("need","Patience and a little extra understanding")}>Patience and a little extra understanding</option>
+              <option ${draftSelected("need","Space, but still knowing we're connected")}>Space, but still knowing we're connected</option>
+              <option ${draftSelected("need","Help figuring out what I need")}>Help figuring out what I need</option>
+              <option ${draftSelected("need","Nothing specific — just wanted to check in")}>Nothing specific — just wanted to check in</option>
               <option value="Other" ${draftSelected("need","Other")}>Other</option>
             </select>
             <div id="partnerInboxOtherNeedWrap" style="display:${state.draft.need === "Other" ? "block" : "none"}">
@@ -185,7 +185,7 @@
         <section class="partner-hero"><h2>${title}</h2><p>${subtitle}</p><div class="partner-actions"><span class="partner-small">Signed in as ${esc(state.user.email)}</span><button class="btn" onclick="window.partnerInboxRefresh()">↻ Refresh</button><button class="btn" onclick="window.partnerInboxSignOut()">Sign out</button></div></section>
         <div id="partnerInboxNotice" class="partner-status ${state.error ? "error" : ""}" ${state.error ? "" : "style=\"display:none\""}>${esc(state.error || state.note)}</div>
         ${composeSection}
-        <section class="partner-compose"><div class="row between"><h3>Shared conversation</h3><span class="partner-small">${state.messages.length} messages</span></div>
+        <section class="partner-compose"><div class="row between"><h3>Inbox</h3><span class="partner-small">${state.messages.length} messages</span></div>
           <div class="partner-thread">${messages || (state.loading ? '<div class="partner-empty">Loading your shared messages…</div>' : '<div class="partner-empty">No messages yet. You can start the conversation.</div>')}</div>
         </section>
         <p class="partner-small">Only messages in this shared inbox are connected. Your daily pages, habits, budgets, and other planner records stay separate.</p>
